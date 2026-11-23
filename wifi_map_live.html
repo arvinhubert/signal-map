@@ -47,6 +47,15 @@
   .dot{width:9px;height:9px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 2.4s infinite}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
 
+  /* ---------- location selector (HUD) ---------- */
+  .locctl{display:flex;align-items:center;gap:12px}
+  .locsel{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:40px;padding:5px 12px;font-size:12px;color:var(--fg-dim)}
+  .locsel select{background:rgba(6,10,20,.55);border:1px solid var(--line-soft);color:var(--fg);border-radius:20px;padding:5px 9px;font-family:"Space Mono",monospace;font-size:11px;cursor:pointer}
+  .locsel select:focus-visible{outline:2px solid var(--sense)}
+  .locsel .locauto{background:transparent;border:1px solid var(--line-soft);color:var(--fg-dim);border-radius:20px;padding:4px 11px;font-family:"Space Mono",monospace;font-size:10px;cursor:pointer}
+  .locsel .locauto:hover{color:var(--fg);border-color:var(--line)}
+  .locsel #loc-mode{font-family:"Space Mono",monospace;font-size:10px;color:var(--fg-mute);letter-spacing:.6px;text-transform:uppercase}
+
   /* ---------- sensor viewport (the hero) ---------- */
   .viewport{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-top:6px}
   @media(max-width:920px){.viewport{grid-template-columns:1fr}}
@@ -118,7 +127,7 @@
   @media(max-width:560px){th:nth-child(4),td:nth-child(4){display:none}}
 
   /* ---------- status strip ---------- */
-  .status{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+  .status{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px;color:var(--live)}
   .status .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
   .status .stat small{display:block;color:var(--fg-mute);font-size:11px}
   .status .stat b{display:block;font-size:22px;font-weight:700;margin-top:4px;font-family:"Space Mono",monospace}
@@ -151,12 +160,19 @@
     <div class="brand">
       <h1>Signal Map</h1>
       <div class="meta">
-        <span>Camella Homes · Puli · Canitoan</span>
-        <span>192.168.18.0/24</span>
+        <span id="loc-place">Camella Homes · Puli · Canitoan</span>
+        <span id="loc-subnet">192.168.1.0/24</span>
         <span>Mac CoreWLAN RSSI</span>
       </div>
     </div>
-    <div class="live"><span class="dot"></span> <b>LIVE</b> updating <span id="last" style="font-family:Space Mono,monospace;color:var(--fg-dim)">…</span></div>
+    <div class="locctl">
+      <div class="locsel" role="group" aria-label="Location">
+        <select id="loc-select" aria-label="Location"></select>
+        <button id="loc-auto" type="button" class="locauto">Auto</button>
+        <span id="loc-mode" title="auto-detect · manual override">auto</span>
+      </div>
+      <div class="live"><span class="dot" id="live-dot"></span> <b id="live-tag">LIVE</b> updating <span id="last" style="font-family:Space Mono,monospace;color:var(--fg-dim)">…</span></div>
+    </div>
   </header>
 
   <!-- SENSOR VIEWPORT (hero) -->
@@ -179,7 +195,7 @@
           <span class="k" style="color:var(--fg-mute)"><i class="obs"></i>Unknown object (assumed)</span>
           <span class="k" style="color:#FBBF24"><i class="obs amb"></i>Likely culprit (data-flagged)</span>
         </div>
-        <div class="honesty">
+        <div class="honesty" id="honesty">
           <div class="lead">Where the humans are</div>
           <span class="measured">● You</span> is the center and the <b>only real, measured</b> position — the Mac itself. Walk and it is live.<br>
           <span class="assoc">◇ Maryl</span> is her iPad (.89) and <span class="assoc">◇ Phone</span> is (.25). Both are <b>associated</b> — pinned near the ParaFiber access point they join — not a true x,y.<br>
@@ -202,28 +218,16 @@
     <div class="dhead"><h2>Discovered on the LAN</h2><span class="sub">ARP / mDNS / OUI vendor</span></div>
     <table>
       <thead><tr><th>IP</th><th>Device</th><th>Type</th><th>MAC</th></tr></thead>
-      <tbody>
-        <tr><td>.1</td><td><span class="badge" style="background:rgba(52,211,153,.16);color:#6ee7b7">Huawei</span> Router / Gateway</td><td>Router</td><td class="mac">c4:16:c8:eb:ae:2c</td></tr>
-        <tr><td>.22</td><td><span class="badge" style="background:rgba(56,189,248,.16);color:#7dd3fc">iComm</span> Shenzhen</td><td>IoT</td><td class="mac">50:9b:94:ac:3d:c8</td></tr>
-        <tr><td>.23</td><td><span class="badge" style="background:rgba(139,123,255,.16);color:#c4b5fd">Hualai</span> local</td><td>IoT</td><td class="mac">e4:aa:ec:98:81:26</td></tr>
-        <tr><td>.25</td><td><span class="badge" style="background:rgba(148,163,184,.16);color:#cbd5e1">Phone</span> random</td><td>Mobile</td><td class="mac">d2:90:4f:90:2d:60</td></tr>
-        <tr><td>.26</td><td><span class="badge" style="background:rgba(56,189,248,.16);color:#7dd3fc">iComm</span> Shenzhen</td><td>IoT</td><td class="mac">84:b4:d2:30:2c:4c</td></tr>
-        <tr><td>.28</td><td><span class="badge" style="background:rgba(56,189,248,.16);color:#7dd3fc">Hualai</span> Tianjin</td><td>IoT</td><td class="mac">e4:aa:ec:60:bf:46</td></tr>
-        <tr><td>.62</td><td><span class="badge" style="background:rgba(56,189,248,.16);color:#7dd3fc">Google</span> Nest Mini</td><td>Smart speaker</td><td class="mac">ac:67:84:39:c2:44</td></tr>
-        <tr><td>.89</td><td><span class="badge" style="background:rgba(139,123,255,.16);color:#c4b5fd">Maryl's iPad</span></td><td>Tablet</td><td class="mac">4a:7d:58:2b:30:a0</td></tr>
-        <tr><td>.127</td><td><span class="badge" style="background:rgba(255,106,92,.18);color:#ffb3ac">You</span> MacBook Pro</td><td>This Mac</td><td class="mac">72:d7:18:bb:ca:56</td></tr>
-        <tr><td>.171</td><td><span class="badge" style="background:rgba(56,189,248,.16);color:#7dd3fc">Imilab</span> Xiaomi</td><td>IoT</td><td class="mac">b8:88:80:5d:a0:d7</td></tr>
-        <tr><td>.253</td><td><span class="badge" style="background:rgba(139,123,255,.16);color:#c4b5fd">TP-Link</span> Router</td><td>Router</td><td class="mac">20:e1:5d:e3:1a:e9</td></tr>
-      </tbody>
+      <tbody id="lan-body"></tbody>
     </table>
   </section>
 
   <!-- STATUS STRIP -->
-  <section class="status" style="color:var(--live)">
-    <div class="stat"><small>Devices on the LAN</small><b>11</b></div>
-    <div class="stat"><small>Your access point</small><b id="s-pf">ParaFiber</b><small id="s-pf-d" style="margin-top:4px;color:var(--fg-dim)">…</small></div>
-    <div class="stat"><small>Neighbour access point</small><b id="s-tp" style="color:var(--data)">TP-Link</b><small id="s-tp-d" style="margin-top:4px;color:var(--fg-dim)">…</small></div>
-    <div class="stat"><small>Humans located</small><b>1</b><small style="margin-top:4px;color:var(--fg-dim)">1 measured · 2 associated</small></div>
+  <section class="status" id="status">
+    <div class="stat"><small>Devices on the LAN</small><b id="s-devices">…</b></div>
+    <div class="stat"><small>Your access point</small><b id="s-ap">…</b><small id="s-ap-d" style="margin-top:4px;color:var(--fg-dim)">…</small></div>
+    <div class="stat"><small>Neighbour access point</small><b id="s-nbr" style="color:var(--data)">…</b><small id="s-nbr-d" style="margin-top:4px;color:var(--fg-dim)">…</small></div>
+    <div class="stat"><small>Humans located</small><b id="s-humans">1</b><small id="s-humans-d" style="margin-top:4px;color:var(--fg-dim)">1 measured · 2 associated</small></div>
   </section>
 
   <!-- SIGNAL HISTORY / RECORD (live view of the stored timeseries) -->
@@ -232,7 +236,7 @@
     <div class="rbody" id="rec-body"></div>
   </section>
 
-  <footer>Routers and You are measured. Everyone else is associated near the access point their device joins. Distances come from RSSI path-loss · ±3 m. Every scan is time-stamped into the signal history; a sustained drop in a link's RSSI below its baseline means <em>something is blocking line-of-sight</em> — a body, a door, a wall — not a measured x,y. The dashed objects are <em>unknown objects</em>, assumed layout; one only turns amber <em>likely</em> when that link's RSSI drop places it on the blocked path — it is a candidate, never the verdict.</footer>
+  <footer id="foot">Routers and You are measured. Everyone else is associated near the access point their device joins. Distances come from RSSI path-loss · ±3 m. Every scan is time-stamped into the signal history; a sustained drop in a link's RSSI below its baseline means <em>something is blocking line-of-sight</em> — a body, a door, a wall — not a measured x,y. The dashed objects are <em>unknown objects</em>, assumed layout; one only turns amber <em>likely</em> when that link's RSSI drop places it on the blocked path — it is a candidate, never the verdict.</footer>
 </div>
 
 <script>
@@ -243,62 +247,243 @@
   let SC = 32;                 // effective scale = S * zoom (recomputed each draw)
   let zoom = 1;                // user zoom factor
   let panX = 0, panY = 0;      // user pan, in canvas px (applied after world*S*zoom)
-  let STATE = null;            // cached live_state.json (path-health + storage stats)
+  let STATE = null;            // cached live_state_<stem>.json (path-health + storage stats)
   let attenRouters = new Set();// router ids whose link is currently attenuated
+  let LIVE_OK = false;          // true once a live_data.json snapshot parsed OK
+  let MODE = 'auto';            // 'auto' (detected) | 'manual' (user-picked via selector)
+  let CURRENT = null;           // ACTIVE location id (e.g. 'camella' | 'office')
+  const DATA_STEMS = {};        // id -> {stateFile, dbFile, jsonl}  (from fetched locations.json)
+  const MANIFEST = {};          // id -> {id, name, subnet, ssidSignatures, routerIds, data} (from fetched locations.json)
+  let ROUTERS = [], DEVICES = [], PERSONS = [], OBSTACLES = [];   // ACTIVE location's arrays (swapped by setLocation)
 
 
-  // Routers: bearing FIXED from earlier walking triangulation; distance LIVE from RSSI.
-  // u = unit vector of the measured bearing (relative, no compass).
-  const ROUTERS = [
-    {id:'PF', n:'ParaFiber', role:'your access point', c:'#38BDF8', u:{x:0.60, y:0.80}, dist:4.3,  x:2.58, y:3.44},
-    {id:'WN', n:'WirelessNet', role:'access point',      c:'#2DD4BF', u:{x:0.52, y:-0.85}, dist:7,    x:3.64, y:-5.95},
-    {id:'TP', n:'TP-Link',     role:'neighbour AP',      c:'#A78BFA', u:{x:-0.83, y:-0.56}, dist:15,  x:-12.45, y:-8.4},
-  ];
+  // SWITCHABLE MAP — visual/presentation config per location. Facts (file stems, subnet,
+  // ssid signatures) come from the runtime-fetched locations.json (DATA_STEMS / MANIFEST);
+  // this registry holds ONLY presentation. Office routers/objects are ASSUMED (dashed/ghost);
+  // Camella keeps its MEASURED-FIXED bearings (assumed:false).
+  const LOCATIONS = {
+    camella: {
+      id: 'camella',
+      name: 'Camella',
+      label: 'Camella',
+      place: 'Camella Homes · Puli · Canitoan',
+      title: 'Signal Map — Live Wi-Fi Presence · Camella Homes, Canitoan',
+      honesty: '<div class="lead">Where the humans are</div>'
+        + '<span class="measured">● You</span> is the center and the <b>only real, measured</b> position — the Mac itself. Walk and it is live.<br>'
+        + '<span class="assoc">◇ Maryl</span> is her iPad (.89) and <span class="assoc">◇ Phone</span> is (.25). Both are <b>associated</b> — pinned near the ParaFiber access point they join — not a true x,y.<br>'
+        + 'An honest caveat: routers and You are measured. Maryl and Phone are inferred by association. A real x,y for them needs a Pi/CSI sensor (see <a href="docs/human_positioning_research.md">human_positioning_research.md</a>).<br>'
+        + 'The dashed objects are <b>unknown objects</b> — assumed layout I placed (no floor plan). One turns amber <b>likely</b> only when a link\'s RSSI drop puts it on that blocked line-of-sight; it is a candidate, never the verdict.',
+      footer: 'Routers and You are measured. Everyone else is associated near the access point their device joins. Distances come from RSSI path-loss · ±3 m. Every scan is time-stamped into the signal history; a sustained drop in a link\'s RSSI below its baseline means <em>something is blocking line-of-sight</em> — a body, a door, a wall — not a measured x,y. The dashed objects are <em>unknown objects</em>, assumed layout; one only turns amber <em>likely</em> when that link\'s RSSI drop places it on the blocked path — it is a candidate, never the verdict.',
+      routers: [
+        {id:'PF', n:'ParaFiber', role:'your access point', c:'#38BDF8', u:{x:0.60, y:0.80}, dist:4.3,  x:2.58, y:3.44, assumed:false},
+        {id:'WN', n:'WirelessNet', role:'access point',      c:'#2DD4BF', u:{x:0.52, y:-0.85}, dist:7,    x:3.64, y:-5.95, assumed:false},
+        {id:'TP', n:'TP-Link',     role:'neighbour AP',      c:'#A78BFA', u:{x:-0.83, y:-0.56}, dist:15,  x:-12.45, y:-8.4, assumed:false},
+      ],
+      devices: [
+        {ip:'.1',  n:'Huawei gateway', router:'PF'},
+        {ip:'.62', n:'Nest Mini',      router:'PF'},
+        {ip:'.89', n:"Maryl's iPad",   router:'PF'},
+        {ip:'.25', n:'Phone',          router:'PF'},
+        {ip:'.22', n:'iComm',          router:'PF'},
+        {ip:'.26', n:'iComm',          router:'PF'},
+        {ip:'.23', n:'Hualai',          router:'PF'},
+        {ip:'.28', n:'Hualai',          router:'PF'},
+        {ip:'.171',n:'Xiaomi Imilab',   router:'PF'},
+      ],
+      persons: [
+        {name:'You',   center:true,  anchor:null, off:{x:0,    y:0},    c:'#FF6A5C'},
+        {name:'Maryl', center:false, anchor:'PF', off:{x:2.3, y:-1.6}, c:'#8B7BFF'},
+        {name:'Phone', center:false, anchor:'PF', off:{x:-2.3, y:1.6}, c:'#8B7BFF'},
+      ],
+      obstacles: [
+        {id:'obs1', name:'Unknown object 1', type:'uni', assumed:true, u:{x:0.60,  y:0.80},  dist:2.0, len:5.2, dep:0.5},
+        {id:'obs2', name:'Unknown object 2', type:'uni', assumed:true, u:{x:0.52,  y:-0.85}, dist:2.8, len:3.2, dep:0.18},
+        {id:'obs3', name:'Unknown object 3', type:'uni', assumed:true, u:{x:-0.83, y:-0.56}, dist:3.6, len:1.7, dep:0.9},
+        {id:'obs4', name:'Unknown object 4', type:'uni', assumed:true, u:{x:-0.42, y:0.30}, dist:2.4, len:2.9, dep:1.0},
+      ],
+      lan: [
+        {ip:'.1',  n:'Huawei Router / Gateway', t:'Router', mac:'c4:16:c8:eb:ae:2c', badge:'Huawei', bg:'rgba(52,211,153,.16)', fg:'#6ee7b7'},
+        {ip:'.22', n:'iComm Shenzhen', t:'IoT', mac:'50:9b:94:ac:3d:c8', badge:'iComm', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.23', n:'Hualai local', t:'IoT', mac:'e4:aa:ec:98:81:26', badge:'Hualai', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.25', n:'Phone random', t:'Mobile', mac:'d2:90:4f:90:2d:60', badge:'Phone', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.26', n:'iComm Shenzhen', t:'IoT', mac:'84:b4:d2:30:2c:4c', badge:'iComm', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.28', n:'Hualai Tianjin', t:'IoT', mac:'e4:aa:ec:60:bf:46', badge:'Hualai', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.62', n:'Google Nest Mini', t:'Smart speaker', mac:'ac:67:84:39:c2:44', badge:'Google', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.89', n:'Maryl\'s iPad', t:'Tablet', mac:'4a:7d:58:2b:30:a0', badge:'Maryl\'s iPad', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.127', n:'You MacBook Pro', t:'This Mac', mac:'72:d7:18:bb:ca:56', badge:'You', bg:'rgba(255,106,92,.18)', fg:'#ffb3ac'},
+        {ip:'.171', n:'Imilab Xiaomi', t:'IoT', mac:'b8:88:80:5d:a0:d7', badge:'Imilab', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.253', n:'TP-Link Router', t:'Router', mac:'20:e1:5d:e3:1a:e9', badge:'TP-Link', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+      ],
+    },
+    office: {
+      id: 'office',
+      name: 'The office',
+      label: 'The office',
+      place: 'The office',
+      title: 'Signal Map — Live Wi-Fi Presence · The office',
+      honesty: '<div class="lead">Where the humans are</div>'
+        + 'Distances from live RSSI; directions and objects assumed. <span class="measured">You</span> is the only measured point — the Mac itself.<br>'
+        + 'The office router bearings and objects are <b>assumed</b> (dashed/ghost) — no walk-calibration yet. A candidate is not a verdict.',
+      footer: 'Distances from live RSSI; directions and objects assumed. Only <em>You</em> is a real measured point. A candidate is not a verdict. The office router bearings are assumed until walk-calibrated.',
+      routers: [
+        {id:'SK', n:'SKUNKNET', role:'your access point', c:'#6EE7B7', u:{x:0.20, y:0.97}, dist:2.2, assumed:true},
+        {id:'TE', n:'Tenda_8F4DB8', role:'access point', c:'#38BDF8', u:{x:0.85, y:0.53}, dist:0.7, assumed:true},
+        {id:'GH', n:'GlobeAtHome_AE826_2.4', role:'access point', c:'#A78BFA', u:{x:-0.60, y:0.80}, dist:3.5, assumed:true},
+        {id:'CH', n:'CityHall-Queue', role:'access point', c:'#94A3B8', u:{x:-0.95, y:-0.30}, dist:13.9, assumed:true},
+        {id:'GF', n:'GFiber_8B104', role:'access point', c:'#F472B6', u:{x:0.70, y:-0.71}, dist:22, assumed:true},
+      ],
+      devices: [
+        {ip:'.1',  n:'SKUNKNET gateway', router:'SK'},
+        {ip:'.62', n:'Nest Mini',        router:'SK'},
+        {ip:'.89', n:"Maryl's iPad",     router:'SK'},
+        {ip:'.25', n:'Phone',            router:'SK'},
+        {ip:'.127',n:'You MacBook Pro', router:'SK'},
+      ],
+      persons: [
+        {name:'You', center:true, anchor:null, off:{x:0, y:0}, c:'#FF6A5C'},
+      ],
+      obstacles: [
+        {id:'obs1', name:'Desk', type:'desk', assumed:true, u:{x:0.35, y:0.92}, dist:1.4, len:2.2, dep:0.6},
+        {id:'obs2', name:'Partition', type:'wall', assumed:true, u:{x:-0.55, y:0.70}, dist:2.6, len:3.4, dep:0.15},
+        {id:'obs3', name:'Wall', type:'wall', assumed:true, u:{x:0.10, y:-0.55}, dist:4.8, len:6.0, dep:0.15},
+      ],
+      lan: [
+        {ip:'.1',  n:'SKUNKNET gateway', t:'Router', mac:'c4:16:c8:eb:ae:2c', badge:'SKUNKNET', bg:'rgba(52,211,153,.16)', fg:'#6ee7b7'},
+        {ip:'.62', n:'Google Nest Mini', t:'Smart speaker', mac:'ac:67:84:39:c2:44', badge:'Nest Mini', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.89', n:"Maryl's iPad", t:'Tablet', mac:'4a:7d:58:2b:30:a0', badge:'Maryl', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.25', n:'Phone', t:'Mobile', mac:'d2:90:4f:90:2d:60', badge:'Phone', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.127', n:'You MacBook Pro', t:'This Mac', mac:'72:d7:18:bb:ca:56', badge:'You', bg:'rgba(255,106,92,.18)', fg:'#ffb3ac'},
+      ],
+    },
+  };
 
-  const DEVICES = [
-    {ip:'.1',  n:'Huawei gateway', router:'PF'},
-    {ip:'.62', n:'Nest Mini',      router:'PF'},
-    {ip:'.89', n:"Maryl's iPad",   router:'PF'},
-    {ip:'.25', n:'Phone',          router:'PF'},
-    {ip:'.22', n:'iComm',          router:'PF'},
-    {ip:'.26', n:'iComm',          router:'PF'},
-    {ip:'.23', n:'Hualai',          router:'PF'},
-    {ip:'.28', n:'Hualai',          router:'PF'},
-    {ip:'.171',n:'Xiaomi Imilab',   router:'PF'},
-  ];
-
-  // PERSONS = the actual humans in the space, inferred by the device they carry.
-  //   You (the Mac) is MEASURED — you are the origin of all signal.
-  //   Everyone else is ASSOCIATED — pinned near the AP their device joins (ParaFiber).
-  //   Until we add a Pi/CSI sensor, only YOU is a real (x,y); Maryl/Phone are "near here, by association."
-  const PERSONS = [
-    {name:'You',   center:true,  anchor:null, off:{x:0,    y:0},    c:'#FF6A5C'},
-    {name:'Maryl', center:false, anchor:'PF', off:{x:2.3, y:-1.6}, c:'#8B7BFF'},
-    {name:'Phone', center:false, anchor:'PF', off:{x:-2.3, y:1.6}, c:'#8B7BFF'},
-  ];
-
-  // OBSTACLES — static obstructions in the same meter-space as the routers.
-  //   These are ASSUMED layout, never measured: placed on a bearing + distance from
-  //   You (no floor plan, no GPS), so they read as "what's in the room", not live data.
-  //   We do NOT guess what they are — each is just an unknown object. One only ever
-  //   turns amber (LIKELY) when a live attenuated router's line-of-sight passes
-  //   through it — see behindSeg(). Otherwise it stays dim.
-  const OBSTACLES = [
-    {id:'obs1', name:'Unknown object 1', type:'uni', u:{x:0.60,  y:0.80},  dist:2.0, len:5.2, dep:0.5},
-    {id:'obs2', name:'Unknown object 2', type:'uni', u:{x:0.52,  y:-0.85}, dist:2.8, len:3.2, dep:0.18},
-    {id:'obs3', name:'Unknown object 3', type:'uni', u:{x:-0.83, y:-0.56}, dist:3.6, len:1.7, dep:0.9},
-    {id:'obs4', name:'Unknown object 4', type:'uni', u:{x:-0.42, y:0.30},  dist:2.4, len:2.9, dep:1.0},
-  ];
-  // Persist any object you've dragged into place so it sticks across reloads.
-  try{
-    const saved = JSON.parse(localStorage.getItem('obstacle-positions')||'{}');
-    OBSTACLES.forEach(o=>{ const s=saved[o.id];
-      if(s && isFinite(s.x) && isFinite(s.y) && isFinite(s.d) && s.d>0){ o.dist=s.d; o.u={x:s.x/s.d, y:s.y/s.d}; } });
-  }catch(e){}
+  // Persist any object you've dragged into place so it sticks across reloads (namespaced per location).
   function saveObstacles(){ try{
-    localStorage.setItem('obstacle-positions', JSON.stringify(
+    localStorage.setItem('obstacle-positions-'+CURRENT, JSON.stringify(
       Object.fromEntries(OBSTACLES.map(o=>[o.id,{x:o.u.x*o.dist, y:o.u.y*o.dist, d:o.dist}]))));
   }catch(e){} }
+
+  // Load THIS location's obstacle positions: namespaced key first, legacy 'obstacle-positions'
+  // as a one-time fallback for camella, else the location's initial assumed layout.
+  function loadObstaclesFor(id){
+    const initial = ((LOCATIONS[id] && LOCATIONS[id].obstacles) || []).map(o=>({...o, u:{x:o.u.x, y:o.u.y}}));
+    const key = 'obstacle-positions-'+id;
+    let raw = null;
+    try{ raw = localStorage.getItem(key); }catch(e){}
+    let src = raw;
+    if(src === null || src === undefined){
+      if(id === 'camella'){ try{ src = localStorage.getItem('obstacle-positions'); }catch(e){} }
+    }
+    let saved = {};
+    if(src){ try{ saved = JSON.parse(src) || {}; }catch(e){ saved = {}; } }
+    const out = initial.map(o=>{
+      const s = saved[o.id];
+      const placed = !!(s && isFinite(s.x) && isFinite(s.y) && isFinite(s.d) && s.d > 0);
+      // camella obstacles are always ASSUMED (measured visuals stay untouched);
+      // office obstacles render dashed while assumed and become user-placed after a drag persists.
+      const assumed = (id === 'camella') ? true : (placed ? false : (o.assumed !== false));
+      const dist = placed ? s.d : o.dist;
+      const u = placed ? {x:s.x/s.d, y:s.y/s.d} : {x:o.u.x, y:o.u.y};
+      return {id:o.id, name:o.name, type:o.type, assumed:assumed, u:u, dist:dist, len:o.len, dep:o.dep};
+    });
+    return out;
+  }
+
+  // The CURRENT location's "your access point" + a neighbour AP (dynamic — no hardcoded ids).
+  function yourAP(){ const r = (ROUTERS||[]).find(r=>r && r.role === 'your access point'); return r || (ROUTERS&&ROUTERS[0]) || null; }
+  function neighbourAP(){ const y = yourAP(); const nbr = (ROUTERS||[]).find(r=>r && r.role === 'neighbour AP'); return nbr || ((ROUTERS||[]).find(r=>r && r!==y)) || null; }
+
+  // Auto-detect: on-air `loc` from live_data.json wins; else count ssidSignatures matches per location.
+  function detect_from_aps(aps){
+    let bestId = null, bestCount = 0;
+    const ids = Object.keys(MANIFEST); // insertion order = manifest order (ties → first wins)
+    for(const id of ids){
+      const loc = MANIFEST[id];
+      const sigs = (loc && loc.ssidSignatures) || [];
+      let count = 0;
+      for(const p of sigs){
+        const pat = String(p).toLowerCase();
+        const re = new RegExp('^' + pat.split('*').map(s=>s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$');
+        if((aps||[]).some(a=>a && a.ssid && re.test(String(a.ssid).toLowerCase()))){ count++; }
+      }
+      if(count > bestCount){ bestCount = count; bestId = id; }
+    }
+    return bestId;
+  }
+
+  // Resolve the location to show: manual override (localStorage) → auto-detect → default.
+  async function resolveLocation(){
+    const ids = Object.keys(LOCATIONS);
+    try{
+      const saved = localStorage.getItem('active-location');
+      if(saved && ids.includes(saved)){ return {id:saved, mode:'manual'}; }
+    }catch(e){}
+    let data = null;
+    try{ const r = await fetch('live_data.json',{cache:'no-store'}); data = await r.json(); }catch(e){}
+    let det = (data && data.loc) || detect_from_aps((data && data.aps) || []);
+    if(det && ids.includes(det)){ return {id:det, mode:'auto'}; }
+    return {id: ids[0], mode:'auto'};
+  }
+
+  // Swap in the CURRENT location's visual config + refresh all per-location chrome.
+  function setLocation(id, opts){
+    CURRENT = id;
+    const loc = LOCATIONS[id];
+    ROUTERS = (loc.routers || []).map(r=>({...r, u:{x:r.u.x, y:r.u.y}}));
+    DEVICES = (loc.devices || []).map(d=>({...d}));
+    PERSONS = (loc.persons || []).map(p=>({...p, off:p.off?{...p.off}:null}));
+    OBSTACLES = loadObstaclesFor(id);
+    if(!(opts && opts.persist === false)){
+      try{ localStorage.setItem('active-location', id); MODE = 'manual'; }catch(e){}
+    }
+    applyConfig();
+    draw();
+  }
+
+  function applyConfig(){
+    const loc = LOCATIONS[CURRENT];
+    document.title = loc.title;
+    document.getElementById('loc-place').textContent = loc.place || loc.name;
+    const mf = MANIFEST[CURRENT];
+    document.getElementById('loc-subnet').textContent = (mf && mf.subnet) || '';
+    const sel = document.getElementById('loc-select');
+    if(sel) sel.value = CURRENT;
+    document.getElementById('loc-mode').textContent = MODE;
+    renderLan();
+    renderStatus();
+    document.getElementById('honesty').innerHTML = loc.honesty || '';
+    document.getElementById('foot').textContent = loc.footer || '';
+  }
+
+  function renderLan(){
+    const body = document.getElementById('lan-body');
+    if(!body) return;
+    body.innerHTML = '';
+    const rows = ((LOCATIONS[CURRENT] || {}).lan) || [];
+    rows.forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td>'+r.ip+'</td>'
+        +'<td><span class="badge" style="background:'+r.bg+';color:'+r.fg+'">'+r.badge+'</span> '+r.n+'</td>'
+        +'<td>'+r.t+'</td><td class="mac">'+r.mac+'</td>';
+      body.appendChild(tr);
+    });
+  }
+
+  function renderStatus(){
+    const st = document.getElementById('status');
+    if(st) st.style.color = LIVE_OK ? 'var(--live)' : 'var(--fg-dim)';
+    const you = yourAP(), nbr = neighbourAP();
+    if(you){ document.getElementById('s-ap').textContent = you.n; }
+    if(nbr){ document.getElementById('s-nbr').textContent = nbr.n; }
+    const humans = (PERSONS || []);
+    const measured = humans.filter(p=>p && p.center).length;
+    const assoc = humans.length - measured;
+    const humB = document.getElementById('s-humans'), humD = document.getElementById('s-humans-d');
+    if(humB) humB.textContent = String(measured);
+    if(humD) humD.textContent = measured + ' measured · ' + assoc + ' associated';
+    const devB = document.getElementById('s-devices');
+    if(devB) devB.textContent = String((((LOCATIONS[CURRENT] || {}).lan) || []).length);
+  }
 
   function rgba(hex,a){
     const h=hex.replace('#','');
@@ -306,12 +491,13 @@
     return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
   }
   function fmt(t){ const d=new Date(t*1000); return d.toLocaleTimeString(); }
+  // SSID -> router id, resolved against the CURRENT location's routers (manifest ids).
+  //   Matches on the router's network name substring (case-insensitive) — e.g. 'ParaFiber-z4JE 5g' → PF,
+  //   'SKUNKNET-5G' → SK. Returns null when no current-location router claims the SSID.
   function identify(ssid){
-    const s = String(ssid).toLowerCase();
-    if(s.includes('parafiber')) return 'PF';
-    if(s.includes('tp-link'))   return 'TP';
-    if(s.includes('wirelessnet'))return 'WN';
-    return null;
+    const s = String(ssid == null ? '' : ssid).toLowerCase();
+    const found = (ROUTERS||[]).find(r=>r && r.n && s.includes(String(r.n).toLowerCase()));
+    return (found && found.id) ? found.id : null;
   }
   function pt(p){ return [CX + p.x*SC, CY - p.y*SC]; }
 
@@ -405,15 +591,17 @@
     const w = o.len*SC, h = o.dep*SC;
     ctx.save(); ctx.translate(sx, sy); ctx.rotate(rot);
     if(likely){ ctx.fillStyle='rgba(251,191,36,.12)'; ctx.fillRect(-w/2,-h/2,w,h); }
-    ctx.setLineDash([4,3]);
+    // ASSUMED (or amber-LIKELY) objects render dashed + dim — a candidate, never a verdict.
+    ctx.setLineDash(likely || o.assumed ? [4,3] : []);
     ctx.lineWidth = likely ? 1.5 : 1;
     ctx.strokeStyle = likely ? 'rgba(251,191,36,.85)' : 'rgba(148,163,184,.4)';
     ctx.strokeRect(-w/2,-h/2,w,h); ctx.setLineDash([]);
     ctx.restore();
     ctx.save(); ctx.textAlign='center';
-    ctx.fillStyle = likely ? 'rgba(251,191,36,.95)' : 'rgba(148,163,184,.55)';
+    ctx.fillStyle = likely ? 'rgba(251,191,36,.95)' : (o.assumed ? 'rgba(148,163,184,.55)' : 'rgba(148,163,184,.75)');
     ctx.font = (likely?'700 ':'') + '8.5px "Space Mono",monospace';
-    ctx.fillText(o.name, sx, sy + (likely ? 22 : 19));
+    const assumedTag = (CURRENT === 'office') ? 'assumed · ' : '';
+    ctx.fillText(assumedTag + o.name, sx, sy + (likely ? 22 : 19));
     ctx.restore(); ctx.textAlign='left';
   }
 
@@ -453,7 +641,21 @@
 
     // routers + their device clusters
     ROUTERS.forEach(r=>{
-      const [x,y]=clusterDevices(r); routerGlyph(x,y,r);
+      const [x,y]=clusterDevices(r);
+      // ASSUMED routers (office): ghost DASHED sight-line from You — a candidate, never a verdict.
+      //   MEASURED routers (camella): fixed bearing, solid — unchanged.
+      if(r.assumed){
+        ctx.save();
+        ctx.setLineDash([5,5]);
+        ctx.lineWidth=1; ctx.strokeStyle='rgba(148,163,180,.35)';
+        ctx.beginPath(); ctx.moveTo(CX+panX, CY+panY); ctx.lineTo(x,y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font='600 9px "Space Mono",monospace'; ctx.textAlign='center';
+        ctx.fillStyle='rgba(148,163,180,.8)';
+        ctx.fillText('assumed', (CX+panX+x)/2, (CY+panY+y)/2 - 12);
+        ctx.restore();
+      }
+      routerGlyph(x,y,r);
       if(attenRouters.has(r.id)){
         ctx.save();
         ctx.strokeStyle='rgba(251,191,36,.55)'; ctx.lineWidth=1.4; ctx.setLineDash([4,4]);
@@ -476,14 +678,17 @@
 
     // YOU — the sensor, drawn last, on top
     const you=PERSONS[0];
-    drawPerson(CX+panX, CY+panY, you, phase);
+    if(you){ drawPerson(CX+panX, CY+panY, you, phase); }
   }
 
   function applyLive(data){
     const aps = data.aps || [];
-    const per = {PF:null, TP:null, WN:null};
-    aps.forEach(a=>{ const id=identify(a.ssid); if(id){ if(per[id]===null || a.rssi < per[id]) per[id]=a.rssi; } });
-    ROUTERS.forEach(r=>{
+    // per-router live RSSI map for the CURRENT location's routers
+    const per = {};
+    (ROUTERS||[]).forEach(r=>{ per[r.id] = null; });
+    aps.forEach(a=>{ const id=identify(a.ssid); if(id){ const cur = per[id];
+      if(cur===null || a.rssi < cur) per[id]=a.rssi; } });
+    (ROUTERS||[]).forEach(r=>{
       if(per[r.id]!==null){ r.dist = Math.max(1, Math.round(10*Math.pow(10,( -40 - per[r.id]) / (10*3.5)))/10); }
       r.x = r.u.x * r.dist; r.y = r.u.y * r.dist;
     });
@@ -492,7 +697,8 @@
     const rail=document.getElementById('rail'); rail.innerHTML='';
     aps.slice(0,10).forEach(a=>{
       const id=identify(a.ssid);
-      const col = id==='PF' ? '#7DD3FC' : id==='TP' ? '#C4B5FD' : id==='WN' ? '#6EE7B7' : '#94A3B8';
+      const rr=(ROUTERS||[]).find(r=>r && r.id===id);
+      const col = (rr && rr.c) || '#94A3B8';
       const rssiPct=Math.max(8, Math.min(100, Math.round((a.rssi+95)/45*100)));
       const el=document.createElement('div');
       el.className='sig';
@@ -505,9 +711,9 @@
     });
 
     document.getElementById('last').textContent = fmt(data.ts)+' · every 3 s';
-    const pf=ROUTERS[0], tp=ROUTERS[2];
-    document.getElementById('s-pf-d').textContent='~'+pf.dist.toFixed(1)+' m from you';
-    document.getElementById('s-tp-d').textContent='~'+tp.dist.toFixed(1)+' m away';
+    const you = yourAP(), nbr = neighbourAP();
+    if(you){ document.getElementById('s-ap').textContent = you.n; document.getElementById('s-ap-d').textContent='~'+you.dist.toFixed(1)+' m from you'; }
+    if(nbr){ document.getElementById('s-nbr').textContent = nbr.n; document.getElementById('s-nbr-d').textContent='~'+nbr.dist.toFixed(1)+' m away'; }
   }
 
   // per-SSID path-health string used in the rail (Δ vs baseline; PATH when blocked)
@@ -538,21 +744,53 @@
   }
 
   async function poll(){
+    const stem = (CURRENT && DATA_STEMS && DATA_STEMS[CURRENT] && DATA_STEMS[CURRENT].stateFile) || CURRENT;
     try{
-      const r2=await fetch('live_state.json',{cache:'no-store'});
+      const r2=await fetch('live_state_'+stem+'.json',{cache:'no-store'});
       applyState(await r2.json());
-    }catch(e){ /* store not up yet */ }
+    }catch(e){ /* state not up yet */ }
+    let data = null;
     try{
       const res=await fetch('live_data.json',{cache:'no-store'});
-      const data=await res.json();
+      data = await res.json();
+      LIVE_OK = true;
       applyLive(data);
-    }catch(e){ /* server not up yet */ }
+    }catch(e){ /* server not up yet */ LIVE_OK = false; }
+    const ld = document.getElementById('live-dot'), lt = document.getElementById('live-tag');
+    if(ld){ if(LIVE_OK){ ld.style.background='var(--live)'; ld.style.boxShadow='0 0 0 0 rgba(52,211,153,.6)'; } else { ld.style.background='var(--fg-mute)'; ld.style.boxShadow='none'; ld.style.animation='none'; } }
+    if(lt) lt.textContent = LIVE_OK ? 'LIVE' : 'STALE';
+    document.getElementById('last').textContent = LIVE_OK ? fmt(data ? data.ts : 0)+' · every 3 s' : 'no live data';
     draw();
   }
 
   let T=0;
   function anim(){ T=(T+0.01)%1; draw(T); requestAnimationFrame(anim); }
   if(reduceMotion){ draw(0.5); } else { requestAnimationFrame(anim); }
+
+  // ---- location selector wiring + boot ----
+  const locSelect = document.getElementById('loc-select');
+  Object.keys(LOCATIONS).forEach(id=>{ const o=document.createElement('option'); o.value=id; o.textContent=LOCATIONS[id].label; locSelect.appendChild(o); });
+  locSelect.addEventListener('change', e=>{ setLocation(e.target.value, {persist:true}); });
+  document.getElementById('loc-auto').addEventListener('click', async ()=>{
+    try{ localStorage.removeItem('active-location'); }catch(e){}
+    const res = await resolveLocation();
+    MODE = res.mode;
+    setLocation(res.id, {persist:false});
+  });
+  async function boot(){
+    try{
+      const r = await fetch('locations.json',{cache:'no-store'});
+      const j = await r.json();
+      (j.locations || []).forEach(l=>{
+        MANIFEST[l.id] = l;
+        DATA_STEMS[l.id] = {stateFile: l.data ? l.data.stateFile : l.id, dbFile: l.data ? l.data.dbFile : l.id, jsonl: l.data ? l.data.jsonl : l.id};
+      });
+    }catch(e){ /* manifest not up yet */ }
+    const res = await resolveLocation();
+    MODE = res.mode;
+    setLocation(res.id, {persist:false});
+  }
+  boot();
   poll();
   setInterval(poll, 3000);
 
