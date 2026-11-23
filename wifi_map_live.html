@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signal Map — Live Wi-Fi Presence · Camella Homes, Canitoan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#060A14;
+    --panel:rgba(15,23,42,.62);
+    --panel-strong:#0E1626;
+    --line:rgba(56,189,248,.16);
+    --line-soft:rgba(56,189,248,.08);
+    --sense:#22D3EE;   /* the sensor cyan — live/presence only */
+    --data:#8B7BFF;    /* violet — inferred/associated */
+    --live:#34D399;    /* genuine live status */
+    --fg:#E6EDFF;
+    --fg-dim:#94A3B8;
+    --fg-mute:#64748B;
+    --you:#FF6A5C;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{
+    font-family:"Space Grotesk",-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--fg);
+    min-height:100vh;
+    background:
+      radial-gradient(900px 620px at 72% -8%, rgba(56,189,248,.10), transparent 60%),
+      radial-gradient(760px 520px at 12% 6%, rgba(139,123,255,.06), transparent 62%),
+      var(--bg);
+    font-size:15px;line-height:1.5;
+  }
+  .wrap{max-width:1200px;margin:0 auto;padding:clamp(14px,3vw,30px)}
+
+  /* ---------- top bar ---------- */
+  header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;padding-bottom:16px}
+  .brand h1{font-size:clamp(19px,2.4vw,24px);font-weight:700;letter-spacing:.2px}
+  .brand .meta{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;color:var(--fg-dim);font-size:12.5px;margin-top:5px}
+  .brand .meta span+span::before{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--fg-mute);margin-right:10px;vertical-align:middle}
+  .live{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);
+    padding:7px 14px;border-radius:40px;font-size:12.5px;color:var(--fg);backdrop-filter:blur(12px)}
+  .live b{font-family:"Space Mono",monospace;font-weight:700;color:var(--live)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+
+  /* ---------- sensor viewport (the hero) ---------- */
+  .viewport{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-top:6px}
+  @media(max-width:920px){.viewport{grid-template-columns:1fr}}
+  .frame{
+    position:relative;border:1px solid var(--line);border-radius:14px;
+    background:var(--panel);backdrop-filter:blur(14px);overflow:hidden;
+    box-shadow:0 0 0 1px rgba(56,189,248,.04), 0 30px 80px -40px rgba(0,0,0,.9);
+  }
+  .frame::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
+    border:1px solid rgba(255,255,255,.03)}
+  .frame-head{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:13px 16px;border-bottom:1px solid var(--line)}
+  .frame-head h2{font-size:13px;font-weight:600;letter-spacing:.4px}
+  .frame-head .sub{font-family:"Space Mono",monospace;font-size:11px;color:var(--fg-dim)}
+  canvas{width:100%;display:block;cursor:grab;background:
+    radial-gradient(720px 520px at 50% 46%, rgba(56,189,248,.05), transparent 62%),
+    radial-gradient(120% 120% at 50% 100%, rgba(6,10,20,0), rgba(6,10,20,.55) 90%);}
+  canvas:focus-visible{outline:2px solid var(--sense);outline-offset:-2px;border-radius:14px}
+  .zoomctl{position:absolute;top:12px;right:12px;display:flex;gap:5px;z-index:3;background:rgba(6,10,20,.55);border:1px solid var(--line);border-radius:9px;padding:4px;backdrop-filter:blur(8px)}
+  .zoombtn{width:30px;height:30px;border:0;background:transparent;color:var(--fg-dim);cursor:pointer;font-family:"Space Mono",monospace;font-size:15px;line-height:1;border-radius:6px;display:grid;place-items:center}
+  .zoombtn:hover{color:var(--fg);background:rgba(56,189,248,.1)}
+  .zoombtn:focus-visible{outline:2px solid var(--sense)}
+
+  .zoomhint{position:absolute;left:12px;bottom:12px;z-index:3;font-family:"Space Mono",monospace;font-size:10.5px;color:var(--fg-mute);background:rgba(6,10,20,.5);border:1px solid var(--line-soft);border-radius:7px;padding:4px 8px;pointer-events:none}
+  @media (prefers-reduced-motion: reduce){.zoomctl{transition:none}}
+
+  /* legend + honesty — first-class integrity note */
+  .legend{padding:12px 16px 14px;border-top:1px solid var(--line)}
+  .legend .keys{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--fg-dim)}
+  .legend .keys .k{display:inline-flex;align-items:center;gap:7px}
+  .legend .keys .k i{width:12px;height:12px;border-radius:50%;display:inline-block;flex:0 0 auto}
+  .legend .keys .k i.solid{border:1.5px solid currentColor}
+  .legend .keys .k i.hollow{background:transparent;border:1.5px solid currentColor}
+  .legend .keys .k i.obs{border-radius:3px;border:1.5px dashed currentColor;background:transparent}
+  .legend .keys .k i.obs.amb{border-style:solid;background:rgba(251,191,36,.18)}
+  .honesty{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line-soft);font-size:12.5px;color:var(--fg-dim)}
+  .honesty .lead{color:var(--fg);font-weight:600;letter-spacing:.2px;margin-bottom:6px}
+  .honesty .measured{color:var(--you);font-weight:600}
+  .honesty .assoc{color:var(--data);font-weight:600}
+  .honesty a{color:var(--sense)}
+
+  /* ---------- telemetry rail ---------- */
+  .rail{border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(14px);overflow:hidden;display:flex;flex-direction:column}
+  .rail-head{padding:13px 16px;border-bottom:1px solid var(--line);font-family:"Space Mono",monospace;font-size:11px;color:var(--fg-dim);letter-spacing:.4px}
+  .rail-body{display:flex;flex-direction:column}
+  .sig{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 16px;border-bottom:1px solid var(--line-soft)}
+  .sig .ssid{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
+  .sig .ch{font-family:"Space Mono",monospace;font-size:10.5px;color:var(--fg-mute)}
+  .sig .rssi{font-family:"Space Mono",monospace;font-size:12px;font-weight:700;color:var(--fg-dim);text-align:right;white-space:nowrap}
+  .sig .rssi small{color:var(--fg-mute);font-weight:400}
+  .sig .dist{font-family:"Space Mono",monospace;font-size:11px;color:var(--fg-mute)}
+  .sig .bar{display:block;height:4px;border-radius:3px;background:var(--panel-strong);margin-top:6px;overflow:hidden}
+  .sig .bar i{display:block;height:100%;border-radius:3px}
+  .rail .foot{padding:12px 16px;font-size:11.5px;color:var(--fg-mute)}
+
+  /* ---------- discovered devices ---------- */
+  .devices{border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(14px);overflow:hidden;margin-top:16px}
+  .devices .dhead{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .devices .dhead h2{font-size:13px;font-weight:600;letter-spacing:.4px}
+  .devices .dhead .sub{font-size:11.5px;color:var(--fg-dim)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:9px 16px}
+  th{color:var(--fg-mute);font-weight:600;font-size:11px;border-bottom:1px solid var(--line)}
+  td{border-bottom:1px solid var(--line-soft)}
+  tr:last-child td{border-bottom:0}
+  tr:hover td{background:rgba(56,189,248,.05)}
+  .mac{font-family:"Space Mono",monospace;color:var(--fg-dim);font-size:11px}
+  .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:600}
+  @media(max-width:560px){th:nth-child(4),td:nth-child(4){display:none}}
+
+  /* ---------- status strip ---------- */
+  .status{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+  .status .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .status .stat small{display:block;color:var(--fg-mute);font-size:11px}
+  .status .stat b{display:block;font-size:22px;font-weight:700;margin-top:4px;font-family:"Space Mono",monospace}
+  @media(max-width:560px){.status{grid-template-columns:repeat(2,1fr)}}
+
+  /* ---------- signal history / record ---------- */
+  .record{border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(14px);margin-top:16px;overflow:hidden}
+  .record .rhead{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .record .rhead h2{font-size:13px;font-weight:600;letter-spacing:.4px}
+  .record .rhead .sub{font-family:"Space Mono",monospace;font-size:11px;color:var(--fg-dim)}
+  .record .rbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;padding:14px 16px}
+  .record .rrow{font-size:12px;color:var(--fg-dim)}
+  .record .rrow .rssi{font-family:"Space Mono",monospace}
+  .record .rrow .flag{font-family:"Space Mono",monospace;font-weight:700;color:#FBBF24}
+  .record .rrow.atten{color:#FBBF24}
+  .record .rsum{grid-column:1/-1;border-top:1px dashed var(--line-soft);padding-top:12px;font-size:12px;color:var(--fg-dim)}
+
+  /* rail path-health badge */
+  .sig .path{font-family:"Space Mono",monospace;font-size:10.5px;color:var(--fg-mute);grid-column:1/-1}
+  .sig.atten .path{color:#FBBF24;font-weight:700}
+
+  footer{text-align:center;color:var(--fg-mute);font-size:11.5px;padding:26px 0 10px}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--sense);outline-offset:2px;border-radius:4px}
+  @media (prefers-reduced-motion: reduce){.dot{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Signal Map</h1>
+      <div class="meta">
+        <span>Camella Homes · Puli · Canitoan</span>
+        <span>192.168.18.0/24</span>
+        <span>Mac CoreWLAN RSSI</span>
+      </div>
+    </div>
+    <div class="live"><span class="dot"></span> <b>LIVE</b> updating <span id="last" style="font-family:Space Mono,monospace;color:var(--fg-dim)">…</span></div>
+  </header>
+
+  <!-- SENSOR VIEWPORT (hero) -->
+  <section class="viewport">
+    <div class="frame">
+      <div class="frame-head"><h2>LIVE PRESENCE</h2><span class="sub">you move → routers move</span></div>
+      <canvas id="map" width="720" height="540" tabindex="0" aria-label="Live Wi-Fi presence map. Solid nodes are measured. Hollow nodes are associated near their access point."></canvas>
+      <div class="zoomctl" role="group" aria-label="Zoom and pan the map">
+        <button class="zoombtn" data-z="in" aria-label="Zoom in">+</button>
+        <button class="zoombtn" data-z="out" aria-label="Zoom out">−</button>
+        <button class="zoombtn" data-z="reset" aria-label="Reset view">⌂</button>
+      </div>
+      <div class="zoomhint" id="zoomhint">drag an <b style="color:var(--sense)">unknown object</b> to move it · drag empty space to pan · scroll to zoom</div>
+      <div class="legend">
+        <div class="keys">
+          <span class="k" style="color:var(--sense)"><i class="solid"></i>You — the sensor (measured)</span>
+          <span class="k" style="color:var(--data)"><i class="hollow"></i>Associated person</span>
+          <span class="k" style="color:var(--fg-dim)"><i class="hollow"></i>Service access point</span>
+          <span class="k" style="color:var(--you)"><i class="solid"></i>Wi-Fi sense sweep</span>
+          <span class="k" style="color:var(--fg-mute)"><i class="obs"></i>Unknown object (assumed)</span>
+          <span class="k" style="color:#FBBF24"><i class="obs amb"></i>Likely culprit (data-flagged)</span>
+        </div>
+        <div class="honesty">
+          <div class="lead">Where the humans are</div>
+          <span class="measured">● You</span> is the center and the <b>only real, measured</b> position — the Mac itself. Walk and it is live.<br>
+          <span class="assoc">◇ Maryl</span> is her iPad (.89) and <span class="assoc">◇ Phone</span> is (.25). Both are <b>associated</b> — pinned near the ParaFiber access point they join — not a true x,y.<br>
+          An honest caveat: routers and You are measured. Maryl and Phone are inferred by association. A real x,y for them needs a Pi/CSI sensor (see <a href="docs/human_positioning_research.md">human_positioning_research.md</a>).<br>
+          The dashed objects are <b>unknown objects</b> — assumed layout I placed (no floor plan). One turns amber <b>likely</b> only when a link's RSSI drop puts it on that blocked line-of-sight; it is a candidate, never the verdict.
+        </div>
+      </div>
+    </div>
+
+    <!-- TELEMETRY RAIL -->
+    <aside class="rail" aria-label="Live signal telemetry">
+      <div class="rail-head">SIGNAL TO YOUR MAC</div>
+      <div class="rail-body" id="rail"></div>
+      <div class="foot">RSSI path-loss estimate · ±3 m · no floor plan, no GPS, no compass</div>
+    </aside>
+  </section>
+
+  <!-- DISCOVERED DEVICES -->
+  <section class="devices">
+    <div class="dhead"><h2>Discovered on the LAN</h2><span class="sub">ARP / mDNS / OUI vendor</span></div>
+    <table>
+      <thead><tr><th>IP</th><th>Device</th><th>Type</th><th>MAC</th></tr></thead>
+      <tbody>
+        <tr><td>.1</td><td><span class="badge" style="background:rgba(52,211,153,.16);color:#6ee7b7">Huawei</span> Router / Gateway</td><td>Router</td><td class="mac">c4:16:c8:eb:ae:2c</td></tr>
+        <tr><td>.22</td><td><span class="badge" style="background:rgba(56,189,248,.16);color:#7dd3fc">iComm</span> Shenzhen</td><td>IoT</td><td class="mac">50:9b:94:ac:3d:c8</td></tr>
+        <tr><td>.23</td><td><span class="badge" style="background:rgba(139,123,255,.16);color:#c4b5fd">Hualai</span> local</td><td>IoT</td><td class="mac">e4:aa:ec:98:81:26</td></tr>
+        <tr><td>.25</td><td><span class="badge" style="background:rgba(148,163,184,.16);color:#cbd5e1">Phone</span> random</td><td>Mobile</td><td class="mac">d2:90:4f:90:2d:60</td></tr>
+        <tr><td>.26</td><td><span class="badge" style="background:rgba(56,189,248,.16);color:#7dd3fc">iComm</span> Shenzhen</td><td>IoT</td><td class="mac">84:b4:d2:30:2c:4c</td></tr>
+        <tr><td>.28</td><td><span class="badge" style="background:rgba(56,189,248,.16);color:#7dd3fc">Hualai</span> Tianjin</td><td>IoT</td><td class="mac">e4:aa:ec:60:bf:46</td></tr>
+        <tr><td>.62</td><td><span class="badge" style="background:rgba(56,189,248,.16);color:#7dd3fc">Google</span> Nest Mini</td><td>Smart speaker</td><td class="mac">ac:67:84:39:c2:44</td></tr>
+        <tr><td>.89</td><td><span class="badge" style="background:rgba(139,123,255,.16);color:#c4b5fd">Maryl's iPad</span></td><td>Tablet</td><td class="mac">4a:7d:58:2b:30:a0</td></tr>
+        <tr><td>.127</td><td><span class="badge" style="background:rgba(255,106,92,.18);color:#ffb3ac">You</span> MacBook Pro</td><td>This Mac</td><td class="mac">72:d7:18:bb:ca:56</td></tr>
+        <tr><td>.171</td><td><span class="badge" style="background:rgba(56,189,248,.16);color:#7dd3fc">Imilab</span> Xiaomi</td><td>IoT</td><td class="mac">b8:88:80:5d:a0:d7</td></tr>
+        <tr><td>.253</td><td><span class="badge" style="background:rgba(139,123,255,.16);color:#c4b5fd">TP-Link</span> Router</td><td>Router</td><td class="mac">20:e1:5d:e3:1a:e9</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- STATUS STRIP -->
+  <section class="status" style="color:var(--live)">
+    <div class="stat"><small>Devices on the LAN</small><b>11</b></div>
+    <div class="stat"><small>Your access point</small><b id="s-pf">ParaFiber</b><small id="s-pf-d" style="margin-top:4px;color:var(--fg-dim)">…</small></div>
+    <div class="stat"><small>Neighbour access point</small><b id="s-tp" style="color:var(--data)">TP-Link</b><small id="s-tp-d" style="margin-top:4px;color:var(--fg-dim)">…</small></div>
+    <div class="stat"><small>Humans located</small><b>1</b><small style="margin-top:4px;color:var(--fg-dim)">1 measured · 2 associated</small></div>
+  </section>
+
+  <!-- SIGNAL HISTORY / RECORD (live view of the stored timeseries) -->
+  <section class="record">
+    <div class="rhead"><h2>RECORDED</h2><span class="sub" id="rec-summary">listening…</span></div>
+    <div class="rbody" id="rec-body"></div>
+  </section>
+
+  <footer>Routers and You are measured. Everyone else is associated near the access point their device joins. Distances come from RSSI path-loss · ±3 m. Every scan is time-stamped into the signal history; a sustained drop in a link's RSSI below its baseline means <em>something is blocking line-of-sight</em> — a body, a door, a wall — not a measured x,y. The dashed objects are <em>unknown objects</em>, assumed layout; one only turns amber <em>likely</em> when that link's RSSI drop places it on the blocked path — it is a candidate, never the verdict.</footer>
+</div>
+
+<script>
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.getElementById('map'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, CX = W/2, CY = H/2;
+  let S = 32;
+  let SC = 32;                 // effective scale = S * zoom (recomputed each draw)
+  let zoom = 1;                // user zoom factor
+  let panX = 0, panY = 0;      // user pan, in canvas px (applied after world*S*zoom)
+  let STATE = null;            // cached live_state.json (path-health + storage stats)
+  let attenRouters = new Set();// router ids whose link is currently attenuated
+
+
+  // Routers: bearing FIXED from earlier walking triangulation; distance LIVE from RSSI.
+  // u = unit vector of the measured bearing (relative, no compass).
+  const ROUTERS = [
+    {id:'PF', n:'ParaFiber', role:'your access point', c:'#38BDF8', u:{x:0.60, y:0.80}, dist:4.3,  x:2.58, y:3.44},
+    {id:'WN', n:'WirelessNet', role:'access point',      c:'#2DD4BF', u:{x:0.52, y:-0.85}, dist:7,    x:3.64, y:-5.95},
+    {id:'TP', n:'TP-Link',     role:'neighbour AP',      c:'#A78BFA', u:{x:-0.83, y:-0.56}, dist:15,  x:-12.45, y:-8.4},
+  ];
+
+  const DEVICES = [
+    {ip:'.1',  n:'Huawei gateway', router:'PF'},
+    {ip:'.62', n:'Nest Mini',      router:'PF'},
+    {ip:'.89', n:"Maryl's iPad",   router:'PF'},
+    {ip:'.25', n:'Phone',          router:'PF'},
+    {ip:'.22', n:'iComm',          router:'PF'},
+    {ip:'.26', n:'iComm',          router:'PF'},
+    {ip:'.23', n:'Hualai',          router:'PF'},
+    {ip:'.28', n:'Hualai',          router:'PF'},
+    {ip:'.171',n:'Xiaomi Imilab',   router:'PF'},
+  ];
+
+  // PERSONS = the actual humans in the space, inferred by the device they carry.
+  //   You (the Mac) is MEASURED — you are the origin of all signal.
+  //   Everyone else is ASSOCIATED — pinned near the AP their device joins (ParaFiber).
+  //   Until we add a Pi/CSI sensor, only YOU is a real (x,y); Maryl/Phone are "near here, by association."
+  const PERSONS = [
+    {name:'You',   center:true,  anchor:null, off:{x:0,    y:0},    c:'#FF6A5C'},
+    {name:'Maryl', center:false, anchor:'PF', off:{x:2.3, y:-1.6}, c:'#8B7BFF'},
+    {name:'Phone', center:false, anchor:'PF', off:{x:-2.3, y:1.6}, c:'#8B7BFF'},
+  ];
+
+  // OBSTACLES — static obstructions in the same meter-space as the routers.
+  //   These are ASSUMED layout, never measured: placed on a bearing + distance from
+  //   You (no floor plan, no GPS), so they read as "what's in the room", not live data.
+  //   We do NOT guess what they are — each is just an unknown object. One only ever
+  //   turns amber (LIKELY) when a live attenuated router's line-of-sight passes
+  //   through it — see behindSeg(). Otherwise it stays dim.
+  const OBSTACLES = [
+    {id:'obs1', name:'Unknown object 1', type:'uni', u:{x:0.60,  y:0.80},  dist:2.0, len:5.2, dep:0.5},
+    {id:'obs2', name:'Unknown object 2', type:'uni', u:{x:0.52,  y:-0.85}, dist:2.8, len:3.2, dep:0.18},
+    {id:'obs3', name:'Unknown object 3', type:'uni', u:{x:-0.83, y:-0.56}, dist:3.6, len:1.7, dep:0.9},
+    {id:'obs4', name:'Unknown object 4', type:'uni', u:{x:-0.42, y:0.30},  dist:2.4, len:2.9, dep:1.0},
+  ];
+  // Persist any object you've dragged into place so it sticks across reloads.
+  try{
+    const saved = JSON.parse(localStorage.getItem('obstacle-positions')||'{}');
+    OBSTACLES.forEach(o=>{ const s=saved[o.id];
+      if(s && isFinite(s.x) && isFinite(s.y) && isFinite(s.d) && s.d>0){ o.dist=s.d; o.u={x:s.x/s.d, y:s.y/s.d}; } });
+  }catch(e){}
+  function saveObstacles(){ try{
+    localStorage.setItem('obstacle-positions', JSON.stringify(
+      Object.fromEntries(OBSTACLES.map(o=>[o.id,{x:o.u.x*o.dist, y:o.u.y*o.dist, d:o.dist}]))));
+  }catch(e){} }
+
+  function rgba(hex,a){
+    const h=hex.replace('#','');
+    const n=parseInt(h.length===3?h.split('').map(x=>x+x).join(''):h,16);
+    return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+  }
+  function fmt(t){ const d=new Date(t*1000); return d.toLocaleTimeString(); }
+  function identify(ssid){
+    const s = String(ssid).toLowerCase();
+    if(s.includes('parafiber')) return 'PF';
+    if(s.includes('tp-link'))   return 'TP';
+    if(s.includes('wirelessnet'))return 'WN';
+    return null;
+  }
+  function pt(p){ return [CX + p.x*SC, CY - p.y*SC]; }
+
+  // isometric-leaning decorative grid (the "wireless-scape" texture)
+  function isoFamily(angle, spacing){
+    const c=Math.cos(angle), s=Math.sin(angle), nx=-s, ny=c;
+    const R = 1400*Math.max(1, zoom), len = 1200*Math.max(1, zoom);
+    for(let d=-R; d<=R; d+=spacing){
+      const px=CX+panX+nx*d, py=CY+panY+ny*d;
+      ctx.beginPath(); ctx.moveTo(px-c*len, py-s*len); ctx.lineTo(px+c*len, py+s*len); ctx.stroke();
+    }
+  }
+
+  // Person silhouette + presence marker.
+  function drawPerson(x,y,person,phase){
+    const c=person.c;
+    if(person.center){
+      // MEASURED — the hero. Solid self-lit node + the single wi-fi sense sweep.
+      ctx.save();
+      ctx.shadowColor=c; ctx.shadowBlur=26;
+      ctx.beginPath(); ctx.arc(x,y,15,0,Math.PI*2); ctx.fillStyle=c; ctx.fill();
+      ctx.shadowBlur=0; ctx.fillStyle='#fff'; ctx.lineWidth=2; ctx.strokeStyle=c; ctx.stroke(); ctx.restore();
+      // sense sweep — the one bold moment (a slow expanding ripple from the sensor)
+      const sweep = reduceMotion ? 0.5 : phase;
+      const rr = Math.max(6, sweep*Math.min(W,H)*0.95);
+      ctx.beginPath(); ctx.arc(x,y,rr,0,Math.PI*2);
+      ctx.strokeStyle=rgba('#22D3EE', (1-sweep)*0.34); ctx.lineWidth=1.6; ctx.stroke();
+    } else {
+      // ASSOCIATED — hollow + quiet. Outlined ring, subtle breathing circle.
+      ctx.beginPath(); ctx.arc(x,y,11,0,Math.PI*2); ctx.lineWidth=2; ctx.strokeStyle=rgba(c,.85); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fillStyle=rgba(c,.9); ctx.fill();
+      if(!reduceMotion){
+        const b=((phase*2+0.35)%1);
+        ctx.beginPath(); ctx.arc(x,y,13+b*9,0,Math.PI*2);
+        ctx.strokeStyle=rgba(c,(1-b)*0.4); ctx.lineWidth=1.2; ctx.stroke();
+      }
+    }
+    // label
+    ctx.textAlign='center'; ctx.font='600 12px "Space Grotesk",sans-serif'; ctx.fillStyle=c;
+    ctx.fillText(person.name, x, y+34);
+    ctx.font='9.5px "Space Mono",monospace';
+    ctx.fillStyle='rgba(148,163,184,.8)';
+    ctx.fillText(person.center ? 'measured' : 'associated', x, y+47);
+    ctx.textAlign='left';
+  }
+
+  function clusterDevices(router){
+    const items = DEVICES.filter(d=>d.router===router.id);
+    const [rx,ry]=pt(router);
+    const n=items.length, R = Math.max(1.55*SC, 44);
+    items.forEach((d,i)=>{
+      const a=-Math.PI/2 + (i/Math.max(1,n))*Math.PI*2;
+      const x=rx+Math.cos(a)*R, y=ry+Math.sin(a)*R;
+      ctx.beginPath(); ctx.arc(x,y,4.5,0,Math.PI*2); ctx.lineWidth=1.5; ctx.strokeStyle='rgba(148,163,184,.7)'; ctx.stroke();
+      ctx.font='600 9px "Space Mono",monospace'; ctx.fillStyle='rgba(231,237,255,.55)';
+      ctx.fillText(d.ip, x, y+16);
+    });
+    return [rx,ry];
+  }
+
+  function routerGlyph(x,y,r){
+    // an access point node — dimmer than a person, clearly infrastructure.
+    ctx.save(); ctx.shadowColor=r.c; ctx.shadowBlur=18;
+    ctx.beginPath(); ctx.arc(x,y,12,0,Math.PI*2); ctx.fillStyle=rgba(r.c,.16); ctx.fill();
+    ctx.shadowBlur=0; ctx.lineWidth=1.5; ctx.strokeStyle=rgba(r.c,.9); ctx.stroke(); ctx.restore();
+    // small AP glyph inside
+    ctx.beginPath(); ctx.arc(x,y,3.4,0,Math.PI*2); ctx.fillStyle=r.c; ctx.fill();
+    ctx.textAlign='left'; ctx.font='400 12px "Space Grotesk",sans-serif'; ctx.fillStyle=rgba(r.c,.9);
+    ctx.fillText(r.n, x+18, y+3);
+    ctx.font='10px "Space Mono",monospace'; ctx.fillStyle='rgba(148,163,184,.85)';
+    ctx.fillText('~'+r.dist.toFixed(1)+' m', x+18, y+18);
+  }
+
+  // Is the obstacle (its center, in meter-space) within the corridor of the
+  // You(0,0) → router(rx,ry) line-of-sight? Honest rule: this is a *candidate*,
+  // never a verdict — it only marks the object as "likely", not the cause.
+  function behindSeg(ox, oy, rx, ry, o){
+    const L2 = rx*rx + ry*ry; if(L2 < 1e-6) return false;
+    const t = (ox*rx + oy*ry)/L2;                 // projection along the sight-line
+    if(t < 0.04 || t > 0.98) return false;         // must sit between You and the router
+    const dx = ox - t*rx, dy = oy - t*ry;
+    return Math.hypot(dx, dy) <= (o.dep/2 + 0.7);  // within the object's own thickness + slack
+  }
+
+  // Draw a known obstruction. Dim + dashed = assumed layout. Amber = LIKELY (live
+  // attenuation overlaps its line-of-sight). One plain rectangle per object — we do
+  // NOT guess what it is. Facing You, long axis perpendicular to its bearing.
+  function drawObstacle(o, likely){
+    const sx = CX + o.u.x*o.dist*SC, sy = CY - o.u.y*o.dist*SC;
+    const rot = Math.atan2(-o.u.y, o.u.x) + Math.PI/2;
+    const w = o.len*SC, h = o.dep*SC;
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(rot);
+    if(likely){ ctx.fillStyle='rgba(251,191,36,.12)'; ctx.fillRect(-w/2,-h/2,w,h); }
+    ctx.setLineDash([4,3]);
+    ctx.lineWidth = likely ? 1.5 : 1;
+    ctx.strokeStyle = likely ? 'rgba(251,191,36,.85)' : 'rgba(148,163,184,.4)';
+    ctx.strokeRect(-w/2,-h/2,w,h); ctx.setLineDash([]);
+    ctx.restore();
+    ctx.save(); ctx.textAlign='center';
+    ctx.fillStyle = likely ? 'rgba(251,191,36,.95)' : 'rgba(148,163,184,.55)';
+    ctx.font = (likely?'700 ':'') + '8.5px "Space Mono",monospace';
+    ctx.fillText(o.name, sx, sy + (likely ? 22 : 19));
+    ctx.restore(); ctx.textAlign='left';
+  }
+
+  function draw(phase){
+    phase=phase||0;
+    ctx.clearRect(0,0,W,H);
+    let maxD=1;
+    ROUTERS.forEach(r=>{ maxD=Math.max(maxD, Math.hypot(r.u.x*r.dist, r.u.y*r.dist)); });
+    S = Math.max(7, Math.min(32,(Math.min(W,H)/2 - 74)/maxD));
+    SC = S * zoom;
+
+    // ambient isometric grid — faint texture only
+    ctx.strokeStyle='rgba(56,189,248,.07)'; ctx.lineWidth=1;
+    isoFamily(Math.PI/6, SC*1.9);
+    isoFamily(-Math.PI/6, SC*1.9);
+
+    // faint measurement rings from You
+    [5,10,15].forEach(r=>{
+      ctx.beginPath(); ctx.arc(CX+panX,CY+panY,r*SC,0,Math.PI*2);
+      ctx.setLineDash([3,6]); ctx.strokeStyle='rgba(148,163,184,.1)'; ctx.lineWidth=1; ctx.stroke(); ctx.setLineDash([]);
+    });
+    // measurement cross
+    ctx.strokeStyle='rgba(148,163,184,.16)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,CY+panY); ctx.lineTo(W,CY+panY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(CX+panX,0); ctx.lineTo(CX+panX,H); ctx.stroke();
+    ctx.fillStyle='rgba(148,163,184,.5)'; ctx.font='10px "Space Mono",monospace';
+    ctx.fillText('X (m)',W-40,CY+panY+16); ctx.fillText('Y (m)',CX+panX+6,14);
+
+    // known obstructions — assumed layout, drawn UNDER the live nodes. Dim by default;
+    // only flagged LIKELY when a live attenuated router's line-of-sight passes through.
+    const likelyO = new Set();
+    attenRouters.forEach(id=>{
+      const r = ROUTERS.find(r=>r.id===id); if(!r) return;
+      OBSTACLES.forEach(o=>{ if(behindSeg(o.u.x*o.dist, o.u.y*o.dist, r.x, r.y, o)) likelyO.add(o.id); });
+    });
+    OBSTACLES.forEach(o=>drawObstacle(o, likelyO.has(o.id)));
+
+    // routers + their device clusters
+    ROUTERS.forEach(r=>{
+      const [x,y]=clusterDevices(r); routerGlyph(x,y,r);
+      if(attenRouters.has(r.id)){
+        ctx.save();
+        ctx.strokeStyle='rgba(251,191,36,.55)'; ctx.lineWidth=1.4; ctx.setLineDash([4,4]);
+        ctx.beginPath(); ctx.arc(x,y,21,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle='#FBBF24'; ctx.font='600 9px "Space Mono",monospace'; ctx.textAlign='center';
+        ctx.fillText('PATH', x, y-26); ctx.textAlign='left'; ctx.restore();
+      }
+    });
+
+    // associated persons (drawn above routers; a faint association line to their AP)
+    PERSONS.filter(p=>!p.center).forEach(p=>{
+      const an=ROUTERS.find(r=>r.id===p.anchor);
+      const [ax,ay]=pt(an);
+      const ps=Math.max(SC,36);
+      const x=ax+p.off.x*ps, y=ay+p.off.y*ps;
+      ctx.setLineDash([2,4]); ctx.strokeStyle='rgba(139,123,255,.28)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(x,y); ctx.stroke(); ctx.setLineDash([]);
+      drawPerson(x,y,p,phase);
+    });
+
+    // YOU — the sensor, drawn last, on top
+    const you=PERSONS[0];
+    drawPerson(CX+panX, CY+panY, you, phase);
+  }
+
+  function applyLive(data){
+    const aps = data.aps || [];
+    const per = {PF:null, TP:null, WN:null};
+    aps.forEach(a=>{ const id=identify(a.ssid); if(id){ if(per[id]===null || a.rssi < per[id]) per[id]=a.rssi; } });
+    ROUTERS.forEach(r=>{
+      if(per[r.id]!==null){ r.dist = Math.max(1, Math.round(10*Math.pow(10,( -40 - per[r.id]) / (10*3.5)))/10); }
+      r.x = r.u.x * r.dist; r.y = r.u.y * r.dist;
+    });
+
+    // telemetry rail
+    const rail=document.getElementById('rail'); rail.innerHTML='';
+    aps.slice(0,10).forEach(a=>{
+      const id=identify(a.ssid);
+      const col = id==='PF' ? '#7DD3FC' : id==='TP' ? '#C4B5FD' : id==='WN' ? '#6EE7B7' : '#94A3B8';
+      const rssiPct=Math.max(8, Math.min(100, Math.round((a.rssi+95)/45*100)));
+      const el=document.createElement('div');
+      el.className='sig';
+      el.innerHTML='<span class="ssid" style="color:'+col+'">'+a.ssid+'</span>'+
+        '<span class="ch">ch '+a.ch+'</span>'+
+        '<span class="rssi">'+a.rssi+' <small>dBm</small><span class="bar"><i style="width:'+rssiPct+'%;background:'+col+'"></i></span></span>'+
+        '<span class="dist">~'+a.dist.toFixed(0)+' m</span>'+
+        '<span class="path">'+pathLine(a.ssid)+'</span>';
+      rail.appendChild(el);
+    });
+
+    document.getElementById('last').textContent = fmt(data.ts)+' · every 3 s';
+    const pf=ROUTERS[0], tp=ROUTERS[2];
+    document.getElementById('s-pf-d').textContent='~'+pf.dist.toFixed(1)+' m from you';
+    document.getElementById('s-tp-d').textContent='~'+tp.dist.toFixed(1)+' m away';
+  }
+
+  // per-SSID path-health string used in the rail (Δ vs baseline; PATH when blocked)
+  function pathLine(ssid){
+    const p=(STATE&&STATE.paths||[]).find(x=>x.ssid===ssid);
+    if(!p) return '';
+    if(p.delta===null) return 'calibrating…';
+    const d=p.delta;
+    return (d>0?'+':'')+d.toFixed(0)+' dB  '+(p.attenuated ? 'PATH' : '');
+  }
+
+  function applyState(state){
+    STATE = state;
+    attenRouters = new Set();
+    (state.paths||[]).forEach(p=>{ if(p.attenuated && p.router) attenRouters.add(p.router); });
+    const st = state.store||{};
+    document.getElementById('rec-summary').textContent =
+      (st.samples||0)+' samples · storing since '+(st.oldest?fmt(st.oldest):'…')+' · '+(st.events||0)+' path event'+(st.events===1?'':'s');
+    const body=document.getElementById('rec-body'); body.innerHTML='';
+    (state.paths||[]).forEach(p=>{
+      const row=document.createElement('div');
+      row.className='rrow'+(p.attenuated?' atten':'');
+      row.innerHTML='<div>'+p.ssid+' <span style="color:var(--fg-dim)">ch '+p.ch+'</span></div>'+
+        '<span class="rssi">'+(p.delta===null?'<span style="color:var(--fg-mute)">calibrating</span>':(p.delta>0?'+':'')+p.delta.toFixed(0)+' dB')+
+        (p.attenuated?' <span class="flag">· PATH</span>':'')+'</span>';
+      body.appendChild(row);
+    });
+  }
+
+  async function poll(){
+    try{
+      const r2=await fetch('live_state.json',{cache:'no-store'});
+      applyState(await r2.json());
+    }catch(e){ /* store not up yet */ }
+    try{
+      const res=await fetch('live_data.json',{cache:'no-store'});
+      const data=await res.json();
+      applyLive(data);
+    }catch(e){ /* server not up yet */ }
+    draw();
+  }
+
+  let T=0;
+  function anim(){ T=(T+0.01)%1; draw(T); requestAnimationFrame(anim); }
+  if(reduceMotion){ draw(0.5); } else { requestAnimationFrame(anim); }
+  poll();
+  setInterval(poll, 3000);
+
+  // ---- user zoom / pan ----
+  function clampZoom(z){ return Math.max(0.5, Math.min(4.5, z)); }
+  function zoomAt(cx, cy, factor){
+    const nz = clampZoom(zoom*factor);
+    const f = nz/zoom;
+    panX = (cx - CX)*(1 - f) + panX*f;
+    panY = (cy - CY)*(1 - f) + panY*f;
+    zoom = nz;
+    draw();
+  }
+  cv.addEventListener('wheel', e=>{
+    e.preventDefault();
+    const rect = cv.getBoundingClientRect();
+    const cx = (e.clientX - rect.left) * (cv.width/rect.width);
+    const cy = (e.clientY - rect.top)  * (cv.height/rect.height);
+    zoomAt(cx, cy, e.deltaY < 0 ? 1.16 : 1/1.16);
+  }, {passive:false});
+  function evtPos(e){
+    const rect = cv.getBoundingClientRect();
+    return { x:(e.clientX - rect.left)*(cv.width/rect.width), y:(e.clientY - rect.top)*(cv.height/rect.height) };
+  }
+  let drag=null;   // {mode:'obj', o, offx, offy} move an object · {mode:'pan', x, y, px, py} map pan
+  cv.addEventListener('mousedown', e=>{
+    const p = evtPos(e);
+    const hit = [...OBSTACLES].reverse().find(o=>{
+      const sx = CX + o.u.x*o.dist*SC, sy = CY - o.u.y*o.dist*SC;
+      return Math.hypot(p.x - sx, p.y - sy) < Math.max(o.len*o.dep*SC*0.5 + 6, 16);
+    });
+    if(hit){ drag = {mode:'obj', o:hit, offx:p.x - (CX + hit.u.x*hit.dist*SC), offy:p.y - (CY - hit.u.y*hit.dist*SC)}; cv.style.cursor='grabbing'; }
+    else { drag = {mode:'pan', x:e.clientX, y:e.clientY, px:panX, py:panY}; cv.style.cursor='grabbing'; }
+  });
+  window.addEventListener('mousemove', e=>{
+    if(!drag) return;
+    if(drag.mode==='pan'){
+      const rect = cv.getBoundingClientRect();
+      const k = cv.width/rect.width;
+      panX = drag.px + (e.clientX - drag.x)*k;
+      panY = drag.py + (e.clientY - drag.y)*k;
+    } else {
+      const p = evtPos(e);
+      const wx = (p.x - drag.offx - CX)/SC, wy = (CY - (p.y - drag.offy))/SC;
+      const d = Math.hypot(wx, wy); if(d>0.15){ drag.o.u = {x:wx/d, y:wy/d}; drag.o.dist = d; }
+      saveObstacles();
+    }
+    draw();
+  });
+  window.addEventListener('mouseup', ()=>{ if(drag && drag.mode==='obj') saveObstacles(); drag=null; cv.style.cursor='grab'; });
+  document.querySelectorAll('.zoombtn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      if(b.dataset.z==='reset'){ zoom=1; panX=0; panY=0; }
+      else zoomAt(CX, CY, b.dataset.z==='in' ? 1.3 : 1/1.3);
+    });
+  });
+</script>
+</body>
+</html>
