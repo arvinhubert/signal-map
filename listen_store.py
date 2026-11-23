@@ -4,21 +4,33 @@ listen_store.py — listening + durable storage for the Signal Map.
 
 Reads `live_data.json` (produced by livescan.swift) on a short loop, and:
 
-  1. STORES every scan into `signal_history.sqlite` (durable time-series) and
-     appends a human-readable line to `signal_history.jsonl` (export/analysis).
+  1. STORES every scan into the location's `signal_<loc>.sqlite` (durable time-series) and
+     appends a human-readable line to the location's `signal_<loc>.jsonl` (export/analysis).
   2. COMPUTES a rolling baseline (median over a recent window, from the DB) per SSID.
   3. DETECTS a sustained traffic-attenuation ("something is blocking the path")
      from the live RSSI delta against that baseline — 5 GHz is trust-weighted.
-  4. WRITES `live_state.json` with the current path-health + storage stats, which
-     wifi_map_live.html polls to render the honest "path attenuated" layer.
+  4. WRITES `live_state_<loc>.json` with the current path-health + storage stats for
+     the DETECTED location, which wifi_map_live.html polls to render the honest
+     "path attenuated" layer.
 
-Stays unprivileged (stdlib only: sqlite3, json, statistics). No sudo, no scanner
+Stays unprivileged (stdlib only: sqlite3, json, statistics, fnmatch). No sudo, no scanner
 changes. The scan producer (livescan.swift) is untouched.
 
 Run as a long-lived listener:
     python3 listen_store.py            # loops forever
+
+Locations (switchable signal map):
+    The on-air SSIDs are mapped to places via the shared facts manifest
+    `locations.json` (schema: { "locations": [ { "id", "name", "subnet",
+    "ssidSignatures", "routerIds", "data": { "stateFile", "dbFile", "jsonl" } } ] }).
+    The listener detects the active location from the scan, then routes all writes
+    for that location into its own files:
+        live_state_<stateFile>.json, signal_<dbFile>.sqlite, signal_<jsonl>.jsonl
+    When nothing matches, the location-less fallback (stem `unknown`) is used and the
+    legacy files are never touched.
 """
 
+import fnmatch
 import json
 import os
 import sqlite3
@@ -28,9 +40,11 @@ import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCAN_FILE = os.path.join(HERE, "live_data.json")
-STATE_FILE = os.path.join(HERE, "live_state.json")
-DB_FILE = os.path.join(HERE, "signal_history.sqlite")
-JSONL_FILE = os.path.join(HERE, "signal_history.jsonl")
+STATE_FILE = os.path.join(HERE, "live_state.json")        # superseded legacy default
+DB_FILE = os.path.join(HERE, "signal_history.sqlite")    # superseded legacy default
+JSONL_FILE = os.path.join(HERE, "signal_history.jsonl")  # superseded legacy default
+LOCATIONS_FILE = os.path.join(HERE, "locations.json")
+UNKNOWN_STEM = "unknown"                                  # fallback stems when loc is null
 
 # Tunables — honest tuning so a single blip is noise, a sustained drop is real.
 BASELINE_WINDOW_SEC = 600     # how far back the baseline window looks (10 min)
@@ -67,6 +81,137 @@ def ghz_of(ch):
 
 def fmt_ts(ts):
     return datetime.datetime.fromtimestamp(ts).strftime("%H:%M:%S")
+
+
+def _as_location_list(locations=None, manifest_path=None):
+    """Accept a location id, a location dict, a list of locations, a manifest path, or None."""
+    if locations is None and manifest_path is None:
+        return load_locations()
+    if isinstance(locations, (str, os.PathLike)):
+        return load_locations(str(locations))
+    if isinstance(locations, dict):
+        lst = locations.get("locations")
+        return list(lst) if isinstance(lst, list) else []
+    if isinstance(locations, list):
+        return [l for l in locations if isinstance(l, dict)]
+    return load_locations(manifest_path)
+
+
+def load_locations(path=None):
+    """Load + structurally validate the shared facts manifest (locations.json)."""
+    p = LOCATIONS_FILE if not path else os.path.abspath(os.path.expanduser(str(path)))
+    with open(p, "r", encoding="utf-8") as f:
+        doc = json.load(f)
+    locs = doc.get("locations") if isinstance(doc, dict) else None
+    locs = locs if isinstance(locs, list) else []
+    validate_locations(locs)
+    return locs
+
+
+def validate_locations(locs):
+    """Structural validation of a facts-manifest location list. Returns True when valid."""
+    if not isinstance(locs, list) or not locs:
+        return False
+    seen_ids = set()
+    seen_stems = set()
+    for loc in locs:
+        if not isinstance(loc, dict):
+            return False
+        lid = loc.get("id")
+        if not isinstance(lid, str) or not lid.strip():
+            return False
+        if lid in seen_ids:
+            return False
+        seen_ids.add(lid)
+        if not isinstance(loc.get("name"), str) or not isinstance(loc.get("subnet"), str):
+            return False
+        sigs = loc.get("ssidSignatures")
+        if not isinstance(sigs, list):
+            return False
+        if not all(isinstance(s, str) and s.strip() for s in sigs):
+            return False
+        rids = loc.get("routerIds")
+        if not isinstance(rids, list):
+            return False
+        if not all(isinstance(r, str) and r.strip() for r in rids):
+            return False
+        data = loc.get("data")
+        if not isinstance(data, dict):
+            return False
+        trip = (data.get("stateFile"), data.get("dbFile"), data.get("jsonl"))
+        if not all(isinstance(t, str) and t.strip() for t in trip):
+            return False
+        if tuple(trip) in seen_stems:
+            return False  # data stems must be unique per location
+        seen_stems.add(tuple(trip))
+    return True
+
+
+def _ssid_matches(ssid, pattern):
+    """Exact SSID match, or fnmatch-style wildcard (e.g. `TP-Link_*`). Case-insensitive."""
+    return fnmatch.fnmatchcase(str(ssid).lower(), str(pattern).lower())
+
+
+def detect_location(ssids, locations=None, manifest_path=None):
+    """Return the id of the location whose ssidSignatures best match the on-air SSIDs.
+
+    Counts how many `ssidSignatures` entries are present on-air; the highest count wins.
+    Ties are broken by first manifest order; returns None when nothing matches.
+    """
+    locs = _as_location_list(locations, manifest_path)
+    best_id, best_count = None, 0
+    for loc in locs:  # manifest order → strict `>` keeps the first among ties
+        sigs = [str(s) for s in (loc.get("ssidSignatures") or []) if str(s).strip()]
+        count = 0
+        for pattern in sigs:
+            for ssid in (ssids or []):
+                if ssid is None:
+                    continue
+                if _ssid_matches(ssid, pattern):
+                    count += 1
+                    break  # one signature counted once per scan, however many radios carry it
+        if count > best_count:
+            best_id, best_count = loc.get("id"), count
+    if best_count <= 0:
+        return None
+    return best_id
+
+
+def stems_for(loc, locations=None, manifest_path=None):
+    """Resolve the per-location data stems {stateFile, dbFile, jsonl} (fallback: `unknown`)."""
+    lid = None
+    if isinstance(loc, dict):
+        lid = loc.get("id")
+    elif isinstance(loc, str):
+        lid = loc
+    locs = _as_location_list(locations, manifest_path)
+    entry = next((l for l in locs if l.get("id") == lid), None) if lid else None
+    data = entry.get("data") if entry else {}
+    if not isinstance(data, dict):
+        data = {}
+    return {
+        "stateFile": str(data.get("stateFile") or lid or UNKNOWN_STEM),
+        "dbFile": str(data.get("dbFile") or lid or UNKNOWN_STEM),
+        "jsonl": str(data.get("jsonl") or lid or UNKNOWN_STEM),
+    }
+
+
+def state_file_for(loc):
+    """live_state_<stateFile>.json for the observed location (fallback: live_state_unknown.json)."""
+    stem = stems_for(loc).get("stateFile") or UNKNOWN_STEM
+    return os.path.join(HERE, "live_state_%s.json" % stem)
+
+
+def db_file_for(loc):
+    """signal_<dbFile>.sqlite for the observed location (fallback: signal_unknown.sqlite)."""
+    stem = stems_for(loc).get("dbFile") or UNKNOWN_STEM
+    return os.path.join(HERE, "signal_%s.sqlite" % stem)
+
+
+def jsonl_file_for(loc):
+    """signal_<jsonl>.jsonl for the observed location (fallback: signal_unknown.jsonl)."""
+    stem = stems_for(loc).get("jsonl") or UNKNOWN_STEM
+    return os.path.join(HERE, "signal_%s.jsonl" % stem)
 
 
 def read_scan():
@@ -110,8 +255,12 @@ def init_db(con):
     con.commit()
 
 
-def store_snapshot(con, data):
-    """Append each AP in the snapshot to the durable store. Returns row count."""
+def store_snapshot(con, data, loc=None):
+    """Append each AP in the snapshot to the durable store for the observed location.
+
+    Rows land via the connection handed in (already bound to the location's DB) and the
+    JSONL line file is derived from the location's `data` stems. Returns row count.
+    """
     ts = float(data.get("ts") or time.time())
     rows = []
     for a in data.get("aps", []):
@@ -131,7 +280,7 @@ def store_snapshot(con, data):
             rows,
         )
         con.commit()
-        with open(JSONL_FILE, "a", encoding="utf-8") as f:
+        with open(jsonl_file_for(loc), "a", encoding="utf-8") as f:
             for r in rows:
                 f.write(json.dumps({"ts": r[0], "ssid": r[1], "ch": r[2],
                                     "rssi": r[3], "dist": r[4], "router": r[5]}) + "\n")
@@ -206,14 +355,14 @@ class Detector:
         return paths
 
 
-def storage_stats(con):
+def storage_stats(con, loc=None):
     cur = con.execute("SELECT COUNT(*), COALESCE(MIN(ts),0), COALESCE(MAX(ts),0) FROM samples")
     n, oldest, newest = cur.fetchone()
     cur = con.execute("SELECT COUNT(*) FROM events WHERE kind = 'attenuated'")
     (ev,) = cur.fetchone()
     window = (newest - oldest) if newest > oldest else 0
     return {
-        "file": os.path.basename(DB_FILE),
+        "file": os.path.basename(db_file_for(loc)),
         "samples": int(n),
         "events": int(ev),
         "oldest": oldest,
@@ -223,22 +372,38 @@ def storage_stats(con):
 
 
 def main():
-    con = sqlite3.connect(DB_FILE)
-    init_db(con)
-    det = Detector()
-    print("listen_store: listening + storing →", DB_FILE, flush=True)
+    cons = {}  # location stem -> sqlite connection (one durable store per location)
+    dets = {}  # location stem -> Detector (per-location attenuation-streak state)
+    loc = None
+    print("listen_store: listening + storing →", db_file_for(loc), flush=True)
     while True:
         data = read_scan()
         if data:
-            store_snapshot(con, data)
-            paths = det.evaluate(con, data.get("aps", []))
+            aps = data.get("aps", [])
+            loc = detect_location([a.get("ssid") for a in aps])
+            data["loc"] = loc
+            # persist the enriched on-air snapshot (same shape + the new `loc` field)
+            with open(SCAN_FILE, "w", encoding="utf-8") as f:
+                json.dump(data, f)
+            stem = loc or UNKNOWN_STEM
+            con = cons.get(stem)
+            if con is None:
+                con = sqlite3.connect(db_file_for(loc))
+                cons[stem] = con
+            init_db(con)
+            det = dets.get(stem)
+            if det is None:
+                det = Detector()
+                dets[stem] = det
+            store_snapshot(con, data, loc)
+            paths = det.evaluate(con, aps)
             state = {
                 "ts": time.time(),
                 "generated": fmt_ts(time.time()),
-                "store": storage_stats(con),
+                "store": storage_stats(con, loc),
                 "paths": paths,
             }
-            with open(STATE_FILE, "w", encoding="utf-8") as f:
+            with open(state_file_for(loc), "w", encoding="utf-8") as f:
                 json.dump(state, f)
             flagged = ["%s (ch %s)" % (p["ssid"], p["ch"]) for p in paths if p["attenuated"]]
             if flagged:

@@ -1,0 +1,50 @@
+{
+  "locations": [
+    {
+      "id": "camella",
+      "name": "Camella",
+      "subnet": "192.168.1.0/24",
+      "ssidSignatures": [
+        "ParaFiber",
+        "WirelessNet",
+        "TP-Link_*"
+      ],
+      "routerIds": [
+        "PF",
+        "WN",
+        "TP"
+      ],
+      "data": {
+        "stateFile": "camella",
+        "dbFile": "camella",
+        "jsonl": "camella"
+      }
+    },
+    {
+      "id": "office",
+      "name": "The office",
+      "subnet": "192.168.0.0/24",
+      "ssidSignatures": [
+        "SKUNKNET",
+        "Tenda_8F4DB8",
+        "GlobeAtHome_AE826_2.4",
+        "DIRECT-5248F729",
+        "Tenda2",
+        "CityHall-Queue",
+        "GFiber_8B104"
+      ],
+      "routerIds": [
+        "SK",
+        "TE",
+        "GH",
+        "CH",
+        "GF"
+      ],
+      "data": {
+        "stateFile": "office",
+        "dbFile": "office",
+        "jsonl": "office"
+      }
+    }
+  ]
+}
