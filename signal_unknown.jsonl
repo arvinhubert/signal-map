@@ -1,0 +1,47 @@
+{"ts": 1795410320.0, "ssid": "<hidden>", "ch": 9, "rssi": -86.0, "dist": 20.6, "router": null}
+{"ts": 1795410320.0, "ssid": "PLDTHOMEDSLBHPFJ", "ch": 8, "rssi": -64.0, "dist": 4.8, "router": null}
+{"ts": 1795410320.0, "ssid": "SKUNKNET5ghz", "ch": 40, "rssi": -59.0, "dist": 3.5, "router": null}
+{"ts": 1795410320.0, "ssid": "<hidden>", "ch": 1, "rssi": -57.0, "dist": 3.1, "router": null}
+{"ts": 1795410320.0, "ssid": "<hidden>", "ch": 161, "rssi": -54.0, "dist": 2.5, "router": null}
+{"ts": 1795410320.0, "ssid": "<hidden>", "ch": 56, "rssi": -47.0, "dist": 1.6, "router": null}
+{"ts": 1795410320.0, "ssid": "OpenWrt", "ch": 11, "rssi": -45.0, "dist": 1.4, "router": null}
+{"ts": 1795410320.0, "ssid": "<hidden>", "ch": 13, "rssi": -40.0, "dist": 1.0, "router": null}
+{"ts": 1795410320.0, "ssid": "<hidden>", "ch": 64, "rssi": -32.0, "dist": 0.6, "router": null}
+{"ts": 1795410320.0, "ssid": "aiot", "ch": 6, "rssi": -19.0, "dist": 0.3, "router": null}
+{"ts": 1795416964.0, "ssid": "CCS@PuebloRegistrar", "ch": 5, "rssi": -92.0, "dist": 30.6, "router": null}
+{"ts": 1795416964.0, "ssid": "<hidden>", "ch": 9, "rssi": -84.0, "dist": 18.1, "router": null}
+{"ts": 1795416964.0, "ssid": "<hidden>", "ch": 40, "rssi": -60.0, "dist": 3.7, "router": null}
+{"ts": 1795416964.0, "ssid": "<hidden>", "ch": 1, "rssi": -60.0, "dist": 3.7, "router": null}
+{"ts": 1795416964.0, "ssid": "PLDTHOMEDSLBHPFJ", "ch": 8, "rssi": -49.0, "dist": 1.8, "router": null}
+{"ts": 1795416964.0, "ssid": "OpenWrt", "ch": 11, "rssi": -48.0, "dist": 1.7, "router": null}
+{"ts": 1795416964.0, "ssid": "<hidden>", "ch": 161, "rssi": -48.0, "dist": 1.7, "router": null}
+{"ts": 1795416964.0, "ssid": "<hidden>", "ch": 56, "rssi": -48.0, "dist": 1.7, "router": null}
+{"ts": 1795416964.0, "ssid": "<hidden>", "ch": 64, "rssi": -35.0, "dist": 0.7, "router": null}
+{"ts": 1795416964.0, "ssid": "<hidden>", "ch": 13, "rssi": -35.0, "dist": 0.7, "router": null}
+{"ts": 1795416964.0, "ssid": "aiot", "ch": 6, "rssi": -32.0, "dist": 0.6, "router": null}
+{"ts": 1795416979.0, "ssid": "CCS@PuebloRegistrar", "ch": 5, "rssi": -92.0, "dist": 30.6, "router": null}
+{"ts": 1795416979.0, "ssid": "GUIDANCE OFFICE", "ch": 2, "rssi": -88.0, "dist": 23.5, "router": null}
+{"ts": 1795416979.0, "ssid": "<hidden>", "ch": 9, "rssi": -85.0, "dist": 19.3, "router": null}
+{"ts": 1795416979.0, "ssid": "<hidden>", "ch": 40, "rssi": -60.0, "dist": 3.7, "router": null}
+{"ts": 1795416979.0, "ssid": "<hidden>", "ch": 1, "rssi": -58.0, "dist": 3.3, "router": null}
+{"ts": 1795416979.0, "ssid": "OpenWrt", "ch": 11, "rssi": -49.0, "dist": 1.8, "router": null}
+{"ts": 1795416979.0, "ssid": "<hidden>", "ch": 161, "rssi": -48.0, "dist": 1.7, "router": null}
+{"ts": 1795416979.0, "ssid": "<hidden>", "ch": 56, "rssi": -48.0, "dist": 1.7, "router": null}
+{"ts": 1795416979.0, "ssid": "PLDTHOMEDSLBHPFJ", "ch": 8, "rssi": -48.0, "dist": 1.7, "router": null}
+{"ts": 1795416979.0, "ssid": "<hidden>", "ch": 64, "rssi": -36.0, "dist": 0.8, "router": null}
+{"ts": 1795416979.0, "ssid": "<hidden>", "ch": 13, "rssi": -34.0, "dist": 0.7, "router": null}
+{"ts": 1795416979.0, "ssid": "aiot", "ch": 6, "rssi": -28.0, "dist": 0.5, "router": null}
+{"ts": 1795417297.0, "ssid": "<hidden>", "ch": 157, "rssi": -92.0, "dist": 30.6, "router": null}
+{"ts": 1795417297.0, "ssid": "CCS@MATHSCI Dept", "ch": 11, "rssi": -92.0, "dist": 30.6, "router": null}
+{"ts": 1795417297.0, "ssid": "GUIDANCE OFFICE", "ch": 8, "rssi": -88.0, "dist": 23.5, "router": null}
+{"ts": 1795417297.0, "ssid": "Thor Only", "ch": 5, "rssi": -86.0, "dist": 20.6, "router": null}
+{"ts": 1795417297.0, "ssid": "SKUNKOFFICE", "ch": 6, "rssi": -84.0, "dist": 18.1, "router": null}
+{"ts": 1795417297.0, "ssid": "SKUNKNET5ghz", "ch": 40, "rssi": -60.0, "dist": 3.7, "router": null}
+{"ts": 1795417297.0, "ssid": "<hidden>", "ch": 1, "rssi": -58.0, "dist": 3.3, "router": null}
+{"ts": 1795417297.0, "ssid": "<hidden>", "ch": 161, "rssi": -48.0, "dist": 1.7, "router": null}
+{"ts": 1795417297.0, "ssid": "<hidden>", "ch": 56, "rssi": -46.0, "dist": 1.5, "router": null}
+{"ts": 1795417297.0, "ssid": "<hidden>", "ch": 64, "rssi": -35.0, "dist": 0.7, "router": null}
+{"ts": 1795417297.0, "ssid": "<hidden>", "ch": 13, "rssi": -34.0, "dist": 0.7, "router": null}
+{"ts": 1795421992.0, "ssid": "<hidden>", "ch": 56, "rssi": -76.0, "dist": 10.7, "router": null}
+{"ts": 1795421992.0, "ssid": "OpenWrt", "ch": 40, "rssi": -73.0, "dist": 8.8, "router": null}
+{"ts": 1795421992.0, "ssid": "AILAB", "ch": 64, "rssi": -72.0, "dist": 8.2, "router": null}

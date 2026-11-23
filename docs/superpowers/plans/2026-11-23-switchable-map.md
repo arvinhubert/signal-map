@@ -22,11 +22,11 @@
 ## Task Structure
 
 ### Task 1 — Backend: `locations.json` facts manifest
-- [ ] 1.1 Create `locations.json` with schema:
-      `{ "locations": [ { "id", "name", "subnet", "ssidSignatures": ["exact SSID strings"], "routerIds": ["SK","TE",...], "dataFile": { "state": "<id>", "sqlite": "<id>", "jsonl": "<id>" } } ] }`.
-- [ ] 1.2 Fill Camella entry verbatim: id `camella`, name `Camella`, subnet `192.168.1.0/24`, ssidSignatures `ParaFiber`,`WirelessNet`,`TP-Link_*`, routerIds `PF,WN,TP`, dataFile stems `camella`.
-- [ ] 1.3 Fill Office entry: id `office`, name `The office`, subnet `192.168.0.0/24`, ssidSignatures exact on-air SSIDs `SKUNKNET`,`Tenda_8F4DB8`,`GlobeAtHome_AE826_2.4`,`DIRECT-5248F729`,`Tenda2`,`CityHall-Queue`,`GFiber_8B104`, routerIds `SK,TE,GH,CH,GF`, dataFile stems `office`.
-- [ ] 1.4 Add a `locations.validate()`/`load_locations()` helper + a pytest test asserting every `routerIds` id appears in the page's `LOCATIONS` and vice-versa (basic contract test), plus a test that each location id has unique dataFile stems.
+- [ ] 1.1 Create `locations.json` with schema (per spec §3):
+      `{ "locations": [ { "id", "name", "subnet", "ssidSignatures": ["exact SSID strings"], "routerIds": ["SK","TE",...], "data": { "stateFile": "<id>", "dbFile": "<id>", "jsonl": "<id>" } } ] }`.
+- [ ] 1.2 Fill Camella entry verbatim: id `camella`, name `Camella`, subnet `192.168.1.0/24`, ssidSignatures `ParaFiber`,`WirelessNet`,`TP-Link_*`, routerIds `PF,WN,TP`, data stems `camella`.
+- [ ] 1.3 Fill Office entry: id `office`, name `The office`, subnet `192.168.0.0/24`, ssidSignatures exact on-air SSIDs `SKUNKNET`,`Tenda_8F4DB8`,`GlobeAtHome_AE826_2.4`,`DIRECT-5248F729`,`Tenda2`,`CityHall-Queue`,`GFiber_8B104`, routerIds `SK,TE,GH,CH,GF`, data stems `office`.
+- [ ] 1.4 Add a `locations.validate()`/`load_locations()` helper + a pytest test asserting every `routerIds` id appears in the page's `LOCATIONS` and vice-versa (basic contract test), plus a test that each location id has unique data stems.
 
 ### Task 2 — Backend: return `"loc"` in `listener` output
 - [ ] 2.1 `listen_store.py`: add location detection function `detect_location(ssids, manifest)` → returns location id or `null`. Matching rule: count how many `ssidSignatures` entries are present on-air; highest count wins; ties broken by first manifest order; `null` if none match.
@@ -34,8 +34,8 @@
 - [ ] 2.3 Add pytest: normal office SSIDs → `office`; normal camella SSIDs → `camella`; unknown SSIDs → `null`; ambiguous where both appear → tie-break rule; and a unit test on `live_data.json` round-trip containing a valid `loc` field.
 
 ### Task 3 — Backend: per-location persistence + routing
-- [ ] 3.1 Refactor the state/history writer so the *observed* location routes to `live_state_<loc>.json`, `signal_<loc>.sqlite`, `signal_<loc>.jsonl` derived from `dataFile` stems. When `loc` is `null`, keep writing to a `live_state_unknown.json` fallback (or the current default file) without corrupting existing files.
-- [ ] 3.2 Preserve Camella's existing history: detection must NOT rewrite `signal_history.sqlite`/`signal_history.jsonl`; either migrate those filenames to `signal_camella.*` (copy, don't delete) OR keep writing Camella data under `signal_camella.*` and leave the old names as-is. Add a test that after detection=office, `signal_camella.sqlite` row count is unchanged and a new `signal_office.sqlite` receives rows.
+- [ ] 3.1 Refactor the state/history writer so the *observed* location routes to `live_state_<loc>.json`, `signal_<loc>.sqlite`, `signal_<loc>.jsonl` derived from `data` stems (`stateFile`/`dbFile`/`jsonl`). When `loc` is `null`, keep writing to a `live_state_unknown.json` fallback (or the current default file) without corrupting existing files.
+- [ ] 3.2 Preserve Camella's existing history: detection must NOT rewrite `signal_history.sqlite`/`signal_history.jsonl`. Rule (decided): canonicalize to the new `<loc>` stems — Camella history henceforth writes to `signal_camella.sqlite`/`signal_camella.jsonl`/`live_state_camella.json` and the old `signal_history.*`/`live_state.json` files are left on disk untouched (superseded, never deleted). Add a test that after detection=office, `signal_camella.sqlite` row count is unchanged and a new `signal_office.sqlite` receives rows.
 - [ ] 3.3 The Camella legacy `live_state.json` (old file) is superseded by `live_state_camella.json`. Do not delete the old file; document the new name in the page read paths. Add test: running the listener with camella SSIDs writes `live_state_camella.json` (and NOT overwrite `live_state.json`).
 - [ ] 3.4 Add a pytest that simulates a full listener cycle per location and asserts files landed in the correct per-location outputs and `loc` field is correct.
 
@@ -43,7 +43,7 @@
 - [ ] 4.1 Ensure the page has a single, stable way to learn the location list + per-location data filenames. Decision: expose `locations.json` verbatim at a canonical path the server already serves, and have the page `fetch('locations.json')` at startup (same for `live_data.json`). Keep the manifest OUT of the page (page has only VISUAL config; facts from manifest). Add a pytest that `locations.json` parses and contains exactly 2 entries.
 
 ### Task 5 — Frontend: `LOCATIONS` registry + selector + auto-detect
-- [ ] 5.1 In `wifi_map_live.html`, add a `LOCATIONS` object keyed by id containing ONLY visual/presentation config for each place: name, routers (with bearings/assumed flags), persons, devices, obstacles (initial shapes), LAN table, honesty line, and the `dataFile` stem pointer to the location (imported from manifest at runtime, not duplicated for file stems).
+- [ ] 5.1 In `wifi_map_live.html`, add a `LOCATIONS` object keyed by id containing ONLY visual/presentation config for each place: name, routers (with bearings/assumed flags), persons, devices, obstacles (initial shapes), LAN table, honesty line, and a pointer to that location's `data` file stems (imported from the manifest at runtime, not duplicated string literals).
 - [ ] 5.2 Add a location selector UI (a small HUD drop-down or toggle). Changing it calls `setLocation(id)`.
 - [ ] 5.3 `setLocation(id)`:
       - persists manual choice to `localStorage['active-location']`;
