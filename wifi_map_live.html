@@ -192,6 +192,9 @@
           <span class="k" style="color:var(--data)"><i class="hollow"></i>Associated person</span>
           <span class="k" style="color:var(--fg-dim)"><i class="hollow"></i>Service access point</span>
           <span class="k" style="color:var(--you)"><i class="solid"></i>Wi-Fi sense sweep</span>
+          <span class="k" style="color:#c4b5fd"><i class="solid"></i>IoT / host</span>
+          <span class="k" style="color:#7dd3fc"><i class="solid"></i>Wi-Fi client</span>
+          <span class="k" style="color:var(--fg-dim)"><i class="solid"></i>Device (unidentified)</span>
           <span class="k" style="color:var(--fg-mute)"><i class="obs"></i>Unknown object (assumed)</span>
           <span class="k" style="color:#FBBF24"><i class="obs amb"></i>Likely culprit (data-flagged)</span>
         </div>
@@ -333,11 +336,10 @@
         {id:'GF', n:'GFiber_8B104', role:'access point', c:'#F472B6', u:{x:0.70, y:-0.71}, dist:22, assumed:true},
       ],
       devices: [
-        {ip:'.1',  n:'SKUNKNET gateway', router:'SK'},
-        {ip:'.62', n:'Nest Mini',        router:'SK'},
-        {ip:'.89', n:"Maryl's iPad",     router:'SK'},
-        {ip:'.25', n:'Phone',            router:'SK'},
-        {ip:'.127',n:'You MacBook Pro', router:'SK'},
+        {ip:'.1',  n:'MikroTik gateway', router:'SK'},
+        {ip:'.40', n:'Meraki AP',         router:'SK'},
+        {ip:'.116',n:'Meraki AP',         router:'SK'},
+        {ip:'.92', n:'This Mac',          router:'SK'},
       ],
       persons: [
         {name:'You', center:true, anchor:null, off:{x:0, y:0}, c:'#FF6A5C'},
@@ -348,11 +350,117 @@
         {id:'obs3', name:'Wall', type:'wall', assumed:true, u:{x:0.10, y:-0.55}, dist:4.8, len:6.0, dep:0.15},
       ],
       lan: [
-        {ip:'.1',  n:'SKUNKNET gateway', t:'Router', mac:'c4:16:c8:eb:ae:2c', badge:'SKUNKNET', bg:'rgba(52,211,153,.16)', fg:'#6ee7b7'},
-        {ip:'.62', n:'Google Nest Mini', t:'Smart speaker', mac:'ac:67:84:39:c2:44', badge:'Nest Mini', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
-        {ip:'.89', n:"Maryl's iPad", t:'Tablet', mac:'4a:7d:58:2b:30:a0', badge:'Maryl', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
-        {ip:'.25', n:'Phone', t:'Mobile', mac:'d2:90:4f:90:2d:60', badge:'Phone', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
-        {ip:'.127', n:'You MacBook Pro', t:'This Mac', mac:'72:d7:18:bb:ca:56', badge:'You', bg:'rgba(255,106,92,.18)', fg:'#ffb3ac'},
+        {ip:'.1', n:'MikroTik router / gateway', t:'Router', mac:'18:fd:74:ae:2b:eb', badge:'MikroTik', bg:'rgba(52,211,153,.16)', fg:'#6ee7b7'},
+        {ip:'.40', n:'Cisco Meraki AP', t:'Access Point', mac:'a8:46:9d:2e:b0:1b', badge:'Meraki', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.116', n:'Cisco Meraki AP', t:'Access Point', mac:'88:15:44:a8:10:80', badge:'Meraki', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.92', n:'This Mac (You)', t:'This Mac', mac:'9e:ee:5a:1c:c3:35', badge:'You', bg:'rgba(255,106,92,.18)', fg:'#ffb3ac'},
+        {ip:'.152', n:'Epson printer', t:'Printer', mac:'38:1a:52:48:f7:29', badge:'Epson', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.15', n:'Computer / desktop', t:'Host', mac:'68:3e:26:7f:1a:20', badge:'Intel', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.16', n:'Computer / desktop', t:'Host', mac:'18:c0:4d:70:b7:d8', badge:'Gigabyte', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.19', n:'Computer / desktop', t:'Host', mac:'1c:69:7a:a9:2b:a8', badge:'ECS', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.33', n:'Computer / desktop', t:'Host', mac:'88:ae:dd:65:88:28', badge:'ECS', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.72', n:'Computer / desktop', t:'Host', mac:'dc:45:46:a2:4c:8e', badge:'Intel', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.105', n:'Computer / desktop', t:'Host', mac:'74:56:3c:c5:55:5e', badge:'Gigabyte', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.108', n:'Computer / desktop', t:'Host', mac:'88:ae:dd:65:87:dd', badge:'ECS', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.109', n:'Computer / desktop', t:'Host', mac:'10:ff:e0:9a:33:30', badge:'Gigabyte', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.110', n:'Computer / desktop', t:'Host', mac:'10:ff:e0:9a:31:b0', badge:'Gigabyte', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.131', n:'Computer / desktop', t:'Host', mac:'2c:f0:5d:70:44:12', badge:'MSI', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.149', n:'Computer / desktop', t:'Host', mac:'74:56:3c:c5:56:56', badge:'Gigabyte', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.163', n:'Computer / desktop', t:'Host', mac:'88:ae:dd:64:af:0d', badge:'ECS', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.178', n:'Computer / desktop', t:'Host', mac:'1c:69:7a:a2:22:9c', badge:'ECS', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.210', n:'Computer / desktop', t:'Host', mac:'ec:63:d7:a8:68:d0', badge:'Intel', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.228', n:'Computer / desktop', t:'Host', mac:'34:2e:b7:a8:f0:34', badge:'Intel', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.239', n:'Computer / desktop', t:'Host', mac:'8c:e9:ee:a3:51:2e', badge:'Intel', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.242', n:'Computer / desktop', t:'Host', mac:'88:ae:dd:64:90:56', badge:'ECS', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.243', n:'Computer / desktop', t:'Host', mac:'74:56:3c:27:04:2d', badge:'Gigabyte', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.246', n:'Computer / desktop', t:'Host', mac:'10:ff:e0:9a:32:1b', badge:'Gigabyte', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.254', n:'Computer / desktop', t:'Host', mac:'88:ae:dd:65:8b:7d', badge:'ECS', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.17', n:'Axis network device', t:'IoT', mac:'b8:a4:4f:93:f5:56', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.20', n:'IoT / sensor device', t:'IoT', mac:'cc:82:7f:7f:be:56', badge:'Advantech', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.26', n:'IoT / sensor device', t:'IoT', mac:'cc:82:7f:45:68:7c', badge:'Advantech', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.43', n:'IoT / sensor device', t:'IoT', mac:'8c:3b:4a:9a:b8:82', badge:'USI', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.52', n:'Axis network device', t:'IoT', mac:'b8:a4:4f:90:c2:66', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.55', n:'Axis network device', t:'IoT', mac:'b8:a4:4f:bd:32:13', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.76', n:'IoT / sensor device', t:'IoT', mac:'a8:e2:91:c4:5a:c8', badge:'AzureWave', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.101', n:'Hikvision camera', t:'IoT', mac:'68:6d:bc:f3:a3:e3', badge:'Hikvision', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.102', n:'Axis network device', t:'IoT', mac:'b8:a4:4f:90:40:bc', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.132', n:'IoT / sensor device', t:'IoT', mac:'4c:ba:d7:9c:76:d8', badge:'LG', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.144', n:'Axis network device', t:'IoT', mac:'b8:a4:4f:f8:7e:e3', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.150', n:'Axis network device', t:'IoT', mac:'b8:a4:4f:f8:80:37', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.155', n:'IoT device (Espressif)', t:'IoT', mac:'88:88:88:88:87:88', badge:'Client', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.156', n:'IoT / sensor device', t:'IoT', mac:'cc:82:7f:6b:a8:c8', badge:'Advantech', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.168', n:'IoT / sensor device', t:'IoT', mac:'a8:16:9d:99:17:bf', badge:'Gaoshengda', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.174', n:'Axis network device', t:'IoT', mac:'b8:a4:4f:95:63:3c', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.179', n:'Axis network device', t:'IoT', mac:'b8:a4:4f:bd:26:00', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.200', n:'IoT / sensor device', t:'IoT', mac:'24:e1:24:f7:12:ab', badge:'Milesight', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.201', n:'IoT / sensor device', t:'IoT', mac:'24:e1:24:f7:4c:35', badge:'Milesight', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.213', n:'Axis network device', t:'IoT', mac:'b8:a4:4f:97:39:42', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.216', n:'Axis network device', t:'IoT', mac:'ac:cc:8e:ec:54:1e', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.218', n:'Axis network device', t:'IoT', mac:'b8:a4:4f:f8:7a:1d', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.227', n:'Axis network device', t:'IoT', mac:'b8:a4:4f:97:44:91', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.230', n:'Axis network device', t:'IoT', mac:'b8:a4:4f:f7:77:e5', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.235', n:'Axis network device', t:'IoT', mac:'b8:a4:4f:d0:26:2d', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.236', n:'IoT / sensor device', t:'IoT', mac:'a8:16:9d:9a:0e:33', badge:'Gaoshengda', bg:'rgba(56,189,248,.16)', fg:'#7dd3fc'},
+        {ip:'.241', n:'Axis network device', t:'IoT', mac:'ac:cc:8e:ca:7f:0d', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.247', n:'Axis network device', t:'IoT', mac:'b8:a4:4f:9e:43:47', badge:'Axis', bg:'rgba(139,123,255,.16)', fg:'#c4b5fd'},
+        {ip:'.8', n:'Network device', t:'Device', mac:'c4:79:05:0e:4f:01', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.11', n:'Network device', t:'Device', mac:'50:06:04:33:ac:40', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.18', n:'Network device', t:'Device', mac:'90:09:df:46:32:69', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.25', n:'Network device', t:'Device', mac:'44:0f:b4:f6:27:d1', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.35', n:'Network device', t:'Device', mac:'c8:12:0b:9e:df:5f', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.41', n:'Network device', t:'Device', mac:'4c:03:4f:0d:e9:1d', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.44', n:'Network device', t:'Device', mac:'f4:14:bf:ca:ce:aa', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.45', n:'Network device', t:'Device', mac:'10:82:3d:0c:b8:13', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.46', n:'Network device', t:'Device', mac:'6c:c3:b2:6e:0e:f0', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.48', n:'Network device', t:'Device', mac:'14:9f:43:e0:66:5c', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.49', n:'Network device', t:'Device', mac:'14:9f:43:e0:66:59', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.50', n:'Network device', t:'Device', mac:'14:9f:43:e0:04:6a', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.56', n:'Network device', t:'Device', mac:'68:da:73:a6:4f:06', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.57', n:'Network device', t:'Device', mac:'fc:9d:05:13:31:2f', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.58', n:'Network device', t:'Device', mac:'54:16:51:ab:1f:fc', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.59', n:'Network device', t:'Device', mac:'cc:47:bd:21:30:32', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.68', n:'Network device', t:'Device', mac:'00:01:80:89:dd:ca', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.81', n:'Network device', t:'Device', mac:'30:f6:ef:db:84:db', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.96', n:'Network device', t:'Device', mac:'04:7c:16:6e:08:fe', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.115', n:'Network device', t:'Device', mac:'b0:df:c1:8f:4d:b8', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.118', n:'Network device', t:'Device', mac:'e0:cb:bc:ad:71:20', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.119', n:'Network device', t:'Device', mac:'e0:a7:00:23:3d:a4', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.130', n:'Network device', t:'Device', mac:'74:da:da:8c:b5:65', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.133', n:'Network device', t:'Device', mac:'04:7c:16:6e:08:c3', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.137', n:'Network device', t:'Device', mac:'50:bb:b5:2f:8a:f8', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.142', n:'Network device', t:'Device', mac:'94:e2:3c:a0:a2:a8', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.158', n:'Network device', t:'Device', mac:'0c:dd:24:17:60:6f', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.173', n:'Network device', t:'Device', mac:'1c:f6:4c:3c:24:ae', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.183', n:'Network device', t:'Device', mac:'b4:0f:3b:4c:bf:10', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.190', n:'Network device', t:'Device', mac:'88:71:e5:49:af:01', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.191', n:'Network device', t:'Device', mac:'24:1c:04:1f:25:66', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.192', n:'Network device', t:'Device', mac:'48:9e:9d:a2:07:5d', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.196', n:'Network device', t:'Device', mac:'4c:03:4f:0d:18:94', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.204', n:'Network device', t:'Device', mac:'f0:2f:74:b3:40:64', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.232', n:'Network device', t:'Device', mac:'00:72:ee:94:51:01', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.237', n:'Network device', t:'Device', mac:'08:6d:41:e8:44:d4', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.3', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'ee:5d:4b:2f:4b:af', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.4', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'c2:e3:30:32:41:0a', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.6', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'12:21:eb:8a:5c:ce', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.13', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'22:3b:de:80:91:24', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.21', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'4a:a5:2f:2c:53:8b', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.24', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'b6:dc:51:73:d4:cb', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.36', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'56:a1:95:17:f9:3e', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.38', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'f6:83:dd:fd:af:2c', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.54', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'86:b8:9c:b1:e1:5f', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.60', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'fa:63:49:c2:03:a5', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.66', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'72:5a:9e:c3:1f:ba', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.67', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'56:d7:ec:00:78:b7', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.69', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'6e:7c:fd:ab:f5:ff', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.71', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'ce:18:fe:73:80:75', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.77', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'7e:d3:bc:81:22:0a', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.86', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'ca:c2:f8:c6:00:ba', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.89', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'b6:bc:53:14:04:25', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.97', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'f6:0f:84:7a:d6:a1', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.99', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'32:2f:9c:c5:ee:19', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.181', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'52:e6:54:fe:65:ac', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.212', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'ae:1f:09:09:b7:89', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
+        {ip:'.233', n:'Mobile / Wi-Fi client', t:'Mobile', mac:'8e:2a:b2:a5:76:ca', badge:'Client', bg:'rgba(148,163,184,.16)', fg:'#cbd5e1'},
       ],
     },
   };
@@ -430,7 +538,18 @@
     CURRENT = id;
     const loc = LOCATIONS[id];
     ROUTERS = (loc.routers || []).map(r=>({...r, u:{x:r.u.x, y:r.u.y}}));
-    DEVICES = (loc.devices || []).map(d=>({...d}));
+    // Show EVERY real discovered host on the map: build the device cluster from the
+    // live `lan` list (not just the sparse `devices:` anchors). Devices keep an explicit
+    // router anchor when one is configured; otherwise they're spread across the heard APs.
+    {
+      const lanRows = loc.lan || [];
+      const devRouter = {};
+      (loc.devices || []).forEach(d=>{ devRouter[d.ip] = d.router; });
+      const rt = loc.routers || [];
+      DEVICES = (lanRows.length ? lanRows : (loc.devices || [])).map((r,i)=>({
+        ...r, router: devRouter[r.ip] || (rt.length ? rt[i % rt.length].id : undefined)
+      }));
+    }
     PERSONS = (loc.persons || []).map(p=>({...p, off:p.off?{...p.off}:null}));
     OBSTACLES = loadObstaclesFor(id);
     if(!(opts && opts.persist === false)){
@@ -544,16 +663,46 @@
     ctx.textAlign='left';
   }
 
+  // Color by device type so the map reads as a live inventory, not anonymous dots.
+  function devColor(d){
+    if(d.fg) return d.fg;
+    switch(d.t){
+      case 'Router': return '#6ee7b7';
+      case 'Access Point': return '#7dd3fc';
+      case 'This Mac': return '#ffb3ac';
+      case 'Printer': return '#7dd3fc';
+      case 'Host': return '#cbd5e1';
+      case 'IoT': return '#c4b5fd';
+      default: return '#94a3b8';
+    }
+  }
+  function devLabel(d){
+    // Only the "named" infrastructure gets a text label; the bulk of hosts are a color-coded cloud.
+    return (d.t==='Router' || d.t==='Access Point' || d.t==='This Mac' || d.t==='Printer');
+  }
+
   function clusterDevices(router){
     const items = DEVICES.filter(d=>d.router===router.id);
     const [rx,ry]=pt(router);
-    const n=items.length, R = Math.max(1.55*SC, 44);
+    const n=items.length;
+    if(!n) return [rx,ry];
+    // Sunflower (Vogel) spiral — spreads every real host into a readable, non-overlapping field
+    // instead of a dense ring. Radius is bounded so the cloud stays inside the canvas.
+    const spacing = Math.max(SC*0.72, 13);
+    const golden = Math.PI*(3 - Math.sqrt(5));
     items.forEach((d,i)=>{
-      const a=-Math.PI/2 + (i/Math.max(1,n))*Math.PI*2;
-      const x=rx+Math.cos(a)*R, y=ry+Math.sin(a)*R;
-      ctx.beginPath(); ctx.arc(x,y,4.5,0,Math.PI*2); ctx.lineWidth=1.5; ctx.strokeStyle='rgba(148,163,184,.7)'; ctx.stroke();
-      ctx.font='600 9px "Space Mono",monospace'; ctx.fillStyle='rgba(231,237,255,.55)';
-      ctx.fillText(d.ip, x, y+16);
+      const r = spacing*Math.sqrt(i+0.6);
+      const a = i*golden;
+      const x = rx + Math.cos(a)*r, y = ry + Math.sin(a)*r;
+      ctx.beginPath(); ctx.arc(x,y,4.4,0,Math.PI*2);
+      ctx.fillStyle = devColor(d); ctx.globalAlpha = 0.85;
+      ctx.fill();
+      ctx.globalAlpha = 0.28; ctx.lineWidth = 1; ctx.strokeStyle = devColor(d); ctx.stroke();
+      ctx.globalAlpha = 1;
+      if(devLabel(d)){
+        ctx.font='600 9px "Space Mono",monospace'; ctx.fillStyle='rgba(231,237,255,.7)';
+        ctx.fillText(d.ip, x, y+15);
+      }
     });
     return [rx,ry];
   }

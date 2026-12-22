@@ -374,13 +374,19 @@ def storage_stats(con, loc=None):
 def main():
     cons = {}  # location stem -> sqlite connection (one durable store per location)
     dets = {}  # location stem -> Detector (per-location attenuation-streak state)
+    # Optional manual override (same spirit as the page's manual location mode): set
+    # SIGNAL_LOC to a location id from locations.json to pin routing; auto-detect otherwise.
+    override = os.environ.get("SIGNAL_LOC") or None
+    if override and not any(str(l.get("id")) == override for l in load_locations()):
+        print("SIGNAL_LOC=%r is not a known location id; ignoring" % override, flush=True)
+        override = None
     loc = None
     print("listen_store: listening + storing →", db_file_for(loc), flush=True)
     while True:
         data = read_scan()
         if data:
             aps = data.get("aps", [])
-            loc = detect_location([a.get("ssid") for a in aps])
+            loc = override if override else detect_location([a.get("ssid") for a in aps])
             data["loc"] = loc
             # persist the enriched on-air snapshot (same shape + the new `loc` field)
             with open(SCAN_FILE, "w", encoding="utf-8") as f:
