@@ -65,7 +65,7 @@ def test_camella_manifest_entry_verbatim():
 def test_office_manifest_entry_verbatim():
     loc = next(l for l in _locs() if l["id"] == "office")
     assert loc["name"] == "The office"
-    assert loc["subnet"] == "192.168.0.0/24"
+    assert loc["subnet"] == "192.168.100.0/24"
     assert loc["ssidSignatures"] == [
         "SKUNKNET", "Tenda_8F4DB8", "GlobeAtHome_AE826_2.4",
         "DIRECT-5248F729", "Tenda2", "CityHall-Queue", "GFiber_8B104",
